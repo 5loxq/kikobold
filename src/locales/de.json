@@ -38,7 +38,9 @@
     "dropToRemove": "Hier ablegen, um aus dem Ordner zu entfernen",
     "images": "Bilder (Alpha)",
     "whatsNewHint": "Was ist neu - Changelog öffnen",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "changelog": "Changelog",
+    "changelogNewBadge": "{{count}} neue Einträge im Changelog"
   },
   "chat": {
     "welcome": "Willkommen bei KI Kobold",
@@ -386,6 +388,12 @@
       "item3": "Chat als Markdown-Datei herunterladen – neben dem bestehenden JSON-Backup.",
       "item4": "Diagnose-Bericht in der Hilfe: kopierbare System- und Protokoll-Infos für Support-Anfragen.",
       "item5": "Spracheingabe zeigt vor der ersten Nutzung jetzt einen Privatsphäre-Hinweis (die Browser-Spracherkennung läuft nicht lokal)."
+    },
+    "v4345": {
+      "item1": "Neu: Changelog-Seite in der Hilfe – alle Änderungen auf einen Blick, die aktuelle Version ist markiert. Sobald es neue Einträge gibt, zeigt das Menü einen Hinweis.",
+      "item2": "Sicherheit: Link- und Bild-URLs mit Backslash (z. B. /\\evil.example) werden jetzt blockiert – Browser hätten sie sonst als fremde Adresse aufgelöst.",
+      "item3": "Behoben: Beim Backup-Import konnten vorhandene Chats überschrieben werden und einzelne kaputte Einträge brachen den ganzen Import ab; das Löschen des letzten Profils wirkt jetzt dauerhaft.",
+      "item4": "Behoben: Nachrichten konnten bei schnellem Doppelklick verloren gehen, Wake-Lock-/Abort-Races (Bildschirm an, Generierung nicht stoppbar), Download-Abbrüche beim Export in Firefox und die GB-Anzeige beim Modell-Download."
     }
   },
   "memory": {
@@ -947,5 +955,11 @@
   "update": {
     "available": "Neue Version verfügbar",
     "reload": "Neu laden"
+  },
+  "changelog": {
+    "title": "Changelog",
+    "subtitle": "Alle nennenswerten Änderungen an KI Kobold – neueste zuerst. Du nutzt Version v{{version}}.",
+    "currentBadge": "aktuelle Version",
+    "backToChat": "Zurück zum Chat"
   }
 }

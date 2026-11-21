@@ -139,7 +139,10 @@ export const exportChats = (chats: Chat[], memories: MemoryEntry[] = [], library
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    // Revoke delayed: revoking synchronously right after click() can abort
+    // the download in Firefox (and older Chrome for large blobs) before the
+    // browser has started reading the blob.
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch (error) {
     logError('Failed to export chats:', error);
     throw new Error(`Export failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -198,19 +201,30 @@ export const importChats = (file: File): Promise<ChatImportResult> => {
           warn(`Import file version ${data.version} may not be fully compatible`);
         }
 
-        // Validate each chat and its messages, clamping oversized contents
+        // Validate each chat and its messages, clamping oversized contents.
+        // A single invalid message must NOT discard the whole chat - drop
+        // only the broken messages and keep the rest of the history.
         const validChats = data.chats.filter((chat: unknown) => {
           if (!validateChat(chat)) {
-            warn(`Invalid chat skipped during import: ${(chat as Chat).id || 'unknown'}`);
+            // Optional chaining: a null/non-object entry would throw on .id
+            // here and abort the ENTIRE import via the outer catch.
+            warn(`Invalid chat skipped during import: ${(chat as Partial<Chat> | null)?.id ?? 'unknown'}`);
             return false;
           }
-
-          // Validate all messages in the chat
-          return chat.messages.every(message => validateMessage(message));
-        }).map((chat: Chat) => ({
-          ...chat,
-          messages: chat.messages.map(clampMessageContent),
-        }));
+          return true;
+        }).map((chat: Chat) => {
+          const validMessages = chat.messages.filter((message: unknown) => {
+            if (!validateMessage(message)) {
+              warn(`Invalid message skipped during import in chat ${chat.id}`);
+              return false;
+            }
+            return true;
+          });
+          return {
+            ...chat,
+            messages: validMessages.map(clampMessageContent),
+          };
+        });
 
         if (validChats.length === 0) {
           reject(new Error('No valid chats found in import file'));
@@ -342,5 +356,7 @@ export const exportChatAsMarkdownFile = (chat: Chat): void => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  // Revoke delayed: revoking synchronously right after click() can abort
+  // the download in Firefox before the browser has started reading the blob.
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };

@@ -6,6 +6,11 @@
 import { localStorageGet, localStorageSet } from './storage/local-storage';
 
 const LAST_VERSION_KEY = 'webgui_last_seen_version';
+// Separate "acknowledged" key for the sidebar badge: LAST_VERSION_KEY is
+// written on EVERY app start (see MainLayout), so it cannot tell whether the
+// user has actually SEEN the what's-new dialog. This key is only written when
+// the dialog is closed or the changelog page is opened.
+const ACK_VERSION_KEY = 'webgui_whatsnew_ack_version';
 
 export interface WhatsNewEntry {
   version: string;
@@ -15,6 +20,15 @@ export interface WhatsNewEntry {
 
 /** All notable changes, newest first. Keep in sync with CHANGELOG.md. */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    version: '4.3.45',
+    itemKeys: [
+      'whatsNew.v4345.item1',
+      'whatsNew.v4345.item2',
+      'whatsNew.v4345.item3',
+      'whatsNew.v4345.item4',
+    ],
+  },
   {
     version: '4.3.44',
     itemKeys: [
@@ -254,4 +268,38 @@ export const getWhatsNewSince = (sinceVersion: string | null): WhatsNewEntry[] =
     return [];
   }
   return WHATS_NEW.filter((entry) => compareVersions(entry.version, sinceVersion) > 0);
+};
+
+/**
+ * Mark the changelog as "seen" (dialog closed or changelog page opened).
+ */
+export const acknowledgeWhatsNew = (version: string): void => {
+  try {
+    localStorageSet(ACK_VERSION_KEY, version);
+  } catch {
+    // Ignore storage errors - the badge may then stay visible until reload
+  }
+};
+
+/**
+ * How many WHATS_NEW entries the user has not acknowledged yet (for the
+ * sidebar badge). Falls back to the legacy last-seen key on first read so
+ * existing users don't get a badge for everything at once; brand-new
+ * visitors (no key at all) get 0 - the welcome screen covers them.
+ */
+export const getUnseenWhatsNewCount = (currentVersion: string): number => {
+  let ack: string | null = null;
+  try {
+    ack = localStorageGet(ACK_VERSION_KEY) ?? localStorageGet(LAST_VERSION_KEY);
+  } catch {
+    return 0;
+  }
+  if (!ack) {
+    return 0;
+  }
+  return WHATS_NEW.filter(
+    (entry) =>
+      compareVersions(entry.version, ack) > 0 &&
+      compareVersions(entry.version, currentVersion) <= 0
+  ).length;
 };

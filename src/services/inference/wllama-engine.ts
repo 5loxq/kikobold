@@ -419,14 +419,15 @@ export const generateWithWllama = async (
 
   const messages = buildMessages(prompt, options);
 
-  activeAbortController = new AbortController();
+  const controller = new AbortController();
+  activeAbortController = controller;
   try {
     const response = await wllamaInstance.createChatCompletion({
       messages,
       temperature: options.temperature ?? 0.7,
       ...(options.top_p !== undefined ? { top_p: options.top_p } : {}),
       max_tokens: options.max_tokens ?? 512,
-      abortSignal: activeAbortController.signal,
+      abortSignal: controller.signal,
     });
     const text = response.choices[0]?.message?.content ?? '';
     return text.trim();
@@ -436,7 +437,12 @@ export const generateWithWllama = async (
     }
     throw err;
   } finally {
-    activeAbortController = null;
+    // Only clear if this call still owns the slot: a newer generation may
+    // have replaced it, and nulling unconditionally would make that newer
+    // generation impossible to cancel.
+    if (activeAbortController === controller) {
+      activeAbortController = null;
+    }
   }
 };
 
@@ -454,7 +460,8 @@ export const generateWithWllamaStream = async (
 
   const messages = buildMessages(prompt, options);
 
-  activeAbortController = new AbortController();
+  const controller = new AbortController();
+  activeAbortController = controller;
   let fullText = '';
   try {
     await wllamaInstance.createChatCompletion({
@@ -463,7 +470,7 @@ export const generateWithWllamaStream = async (
       temperature: options.temperature ?? 0.7,
       ...(options.top_p !== undefined ? { top_p: options.top_p } : {}),
       max_tokens: options.max_tokens ?? 512,
-      abortSignal: activeAbortController.signal,
+      abortSignal: controller.signal,
       onData: (chunk) => {
         const delta = chunk.choices[0]?.delta?.content ?? '';
         if (delta) {
@@ -479,7 +486,12 @@ export const generateWithWllamaStream = async (
     }
     throw err;
   } finally {
-    activeAbortController = null;
+    // Only clear if this call still owns the slot: a newer generation may
+    // have replaced it, and nulling unconditionally would make that newer
+    // generation impossible to cancel.
+    if (activeAbortController === controller) {
+      activeAbortController = null;
+    }
   }
 };
 

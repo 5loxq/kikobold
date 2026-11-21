@@ -4,8 +4,9 @@ import { Chat, ChatFolder, ChatMetadata } from '../../types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useDarkMode } from '../../hooks/useDarkMode';
 import { version as appVersion } from '../../../package.json';
+import { getUnseenWhatsNewCount } from '../../services/whats-new';
 
-type TabId = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
+type TabId = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
 
 interface SidebarProps {
   chats: ChatMetadata[];
@@ -184,8 +185,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   // Help + legal pages are grouped (and collapsed by default)
-  const helpTabs: Array<{ id: TabId; icon: string; label: string }> = [
+  // The changelog tab carries a badge while there are entries the user has
+  // not seen yet (dialog not closed / changelog page not opened).
+  const unseenWhatsNew = React.useMemo(() => getUnseenWhatsNewCount(appVersion), []);
+  const helpTabs: Array<{ id: TabId; icon: string; label: string; badge?: number }> = [
     { id: 'help', icon: '❓', label: t('sidebar.help') },
+    { id: 'changelog', icon: '🆕', label: t('sidebar.changelog'), badge: unseenWhatsNew },
     { id: 'faq', icon: '🤔', label: t('sidebar.faq') },
     { id: 'roadmap', icon: '🗺️', label: t('sidebar.roadmap') },
     { id: 'wiki', icon: '📖', label: t('sidebar.wiki') },
@@ -311,11 +316,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </div>
   );
 
-  const navButton = (tab: { id: TabId; icon: string; label: string }): React.ReactNode => (
+  const navButton = (tab: { id: TabId; icon: string; label: string; badge?: number }): React.ReactNode => (
     <button
       key={tab.id}
       onClick={() => onTabChange(tab.id)}
       aria-current={activeTab === tab.id ? 'page' : undefined}
+      aria-label={tab.badge !== undefined && tab.badge > 0 ? t('sidebar.changelogNewBadge', { count: tab.badge }) : undefined}
       className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-sm whitespace-nowrap ${
         activeTab === tab.id
           ? 'bg-zinc-800 text-white'
@@ -324,7 +330,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       title={tab.label}
     >
       <span className="text-base leading-none" aria-hidden="true">{tab.icon}</span>
-      {!isCollapsed && <span className="truncate">{tab.label}</span>}
+      {!isCollapsed && <span className="truncate flex-1 text-left">{tab.label}</span>}
+      {tab.badge !== undefined && tab.badge > 0 && (
+        <span
+          className="ml-auto flex-shrink-0 min-w-5 h-5 px-1 rounded-full bg-indigo-600 text-white text-xs font-semibold flex items-center justify-center"
+          aria-hidden="true"
+        >
+          {tab.badge}
+        </span>
+      )}
     </button>
   );
 
@@ -654,11 +668,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           onClick={() => onShowWhatsNew?.()}
           disabled={!onShowWhatsNew}
-          className="mt-2 w-full text-left text-xs text-zinc-500 hover:text-zinc-300 transition-colors disabled:cursor-default"
+          className="mt-2 w-full text-left text-xs text-zinc-500 hover:text-zinc-300 transition-colors disabled:cursor-default flex items-center gap-1.5"
           title={t('sidebar.whatsNewHint')}
           aria-label={t('sidebar.whatsNewHint')}
         >
           v{appVersion}
+          {unseenWhatsNew > 0 && (
+            <span
+              className="min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-semibold flex items-center justify-center"
+              aria-hidden="true"
+            >
+              {unseenWhatsNew}
+            </span>
+          )}
         </button>
       </div>
     </div>

@@ -51,9 +51,9 @@ export const useChat = (): UseChatReturn => {
 
       setLoading(true);
       const loadedChat = await ChatStorage.getChat(id);
-      if (loadedChat) {
-        setChat(loadedChat);
-      }
+      // A null result means the chat was deleted (or is corrupt): clear the
+      // state instead of keeping the previously loaded chat on screen.
+      setChat(loadedChat);
     } catch (error) {
       logError('Failed to load chat:', error instanceof Error ? error : new Error(String(error)));
     } finally {
@@ -92,27 +92,12 @@ export const useChat = (): UseChatReturn => {
         ...(stats ? { stats } : {}),
       };
 
-      // The in-memory chat is the source of truth only while it is the
-      // active one; for a background chat the stored copy is fresher.
-      let targetChat: Chat | null = null;
-      if (currentChat?.id === targetId) {
-        targetChat = currentChat;
-      } else {
-        targetChat = await ChatStorage.getChat(targetId);
-      }
-      if (!targetChat) {
-        throw new Error('Chat not found');
-      }
-
-      const updatedMessages = [...targetChat.messages, newMessage];
-      // Persist outside of the state updater: React state updaters must be
-      // pure (StrictMode invokes them twice), so no side effects inside.
-      await ChatStorage.updateChatMessages(targetId, updatedMessages);
-      const updatedChat: Chat = {
-        ...targetChat,
-        messages: updatedMessages,
-        updatedAt: Date.now(),
-      };
+      // Append atomically in ONE IndexedDB transaction and use the chat the
+      // transaction returns. Building the array from chatRef/getChat first
+      // and overwriting with updateChatMessages raced: two overlapping calls
+      // (double-send, user message + streamed response) both saw the same
+      // base and the second put silently dropped the first message.
+      const updatedChat: Chat = await ChatStorage.appendMessages(targetId, [newMessage]);
       // Keep the ref in sync immediately so consecutive calls within one
       // async flow (user message + streamed response) both see all messages.
       if (currentChat?.id === targetId) {

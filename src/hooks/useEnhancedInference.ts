@@ -53,18 +53,20 @@ const PREPARING_TIMEOUT_MS_MOBILE = 10 * 60 * 1000;
 // elapsed." - the total size has to be derived from the percentage. Older
 // versions used "250MB/1.4GB".
 export const parseWebLLMSizeText = (text: string): { loadedMB: number; totalMB: number } | null => {
-  const current = text.match(/(\d+(?:\.\d+)?)\s*MB\s+(?:fetched|loaded)\.\s*(\d+(?:\.\d+)?)%\s+completed/);
+  const toMB = (value: string, unit: string): number =>
+    unit === 'GB' ? parseFloat(value) * 1024 : parseFloat(value);
+  // "1.2GB fetched. 45% completed" - large shards are reported in GB, the
+  // unit must not be hardcoded to MB or the stats drop to null mid-download.
+  const current = text.match(/(\d+(?:\.\d+)?)\s*(MB|GB)\s+(?:fetched|loaded)\.\s*(\d+(?:\.\d+)?)%\s+completed/);
   if (current) {
-    const loadedMB = parseFloat(current[1]);
-    const percent = parseFloat(current[2]);
+    const loadedMB = toMB(current[1], current[2]);
+    const percent = parseFloat(current[3]);
     return { loadedMB, totalMB: percent > 0 ? (loadedMB * 100) / percent : 0 };
   }
   const match = text.match(/(\d+(?:\.\d+)?)(MB|GB)\/(\d+(?:\.\d+)?)(MB|GB)/);
   if (!match) {
     return null;
   }
-  const toMB = (value: string, unit: string): number =>
-    unit === 'GB' ? parseFloat(value) * 1024 : parseFloat(value);
   return { loadedMB: toMB(match[1], match[2]), totalMB: toMB(match[3], match[4]) };
 };
 
@@ -276,8 +278,12 @@ export const useEnhancedInference = (
         if (!config?.gguf) {
           throw new Error('No GGUF source configured for this model');
         }
-        // Free the WebLLM engine if another engine is active
-        engineRef.current = null;
+        // Free the WebLLM engine if one is active: dropping the reference
+        // without unload() leaks its GPU device and WASM memory until reload.
+        if (engineRef.current) {
+          void engineRef.current.unload().catch(() => undefined);
+          engineRef.current = null;
+        }
         setWebgpuAvailable(null);
         const ok = await loadWllamaModel(modelId, config.gguf, {
           onProgress: (fraction, label, stats) => {
@@ -414,6 +420,9 @@ export const useEnhancedInference = (
       setEngine('webllm');
       setSupportsImageInput(false);
       setWebgpuAvailable(true); // WebLLM uses WebGPU
+      // Clear a stale error (e.g. set by the preparing watchdog): the load
+      // succeeded after all, the UI must not keep showing the timeout error.
+      setError(null);
       setIsLoading(false);
       
       log(`Model ${modelId} loaded successfully with WebLLM`);
@@ -718,6 +727,12 @@ export const useEnhancedInference = (
       return visibleText;
 
     } catch (err: unknown) {
+      // Stale guard like in the success path: when this call was superseded
+      // by a newer generation, its rejection must not clobber the new
+      // generation's state (error / isGenerating / isStreaming).
+      if (abortControllerRef.current !== newAbortController) {
+        throw err;
+      }
       const appError = handleErrorSilent(err);
       setError(appError.userMessage);
       setIsGenerating(false);

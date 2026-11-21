@@ -9,6 +9,7 @@ import { parseWebLLMSizeText } from '../hooks/useEnhancedInference';
 import { type LibraryFile, resolveLibraryReferences } from '../services/storage/LibraryStorage';
 import { buildPromptWithDocuments, MAX_DOC_PROMPT_CHARS, MAX_TOTAL_DOC_PROMPT_CHARS } from '../services/attachments';
 import { getEngineType, getModelConfig, getWasmFallbackModelId } from '../services/models/model-registry';
+import { version as appVersion } from '../../package.json';
 
 // ============================================================================
 // text-processing
@@ -73,12 +74,12 @@ describe('compareVersions', () => {
 
 describe('getWhatsNewSince', () => {
   it('returns nothing for the current version', () => {
-    expect(getWhatsNewSince('4.3.44')).toHaveLength(0);
+    expect(getWhatsNewSince(appVersion)).toHaveLength(0);
   });
   it('returns newer entries for an older version', () => {
     const entries = getWhatsNewSince('3.3.0');
     expect(entries.length).toBeGreaterThan(0);
-    expect(entries[0].version).toBe('4.3.44');
+    expect(entries[0].version).toBe(appVersion);
   });
 });
 

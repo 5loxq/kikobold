@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MemoryEntry } from '../types';
 import * as MemoryStorage from '../services/storage/MemoryStorage';
-import { error as logError } from '../services/logging';
+import { error as logError, warn } from '../services/logging';
 
 
 export const useMemories = (): {
@@ -60,7 +60,13 @@ export const useMemories = (): {
 
   const importMemories = useCallback(async (entries: MemoryEntry[]): Promise<void> => {
     for (const entry of entries) {
-      await MemoryStorage.saveMemory(entry);
+      // Per-entry catch: one broken entry (e.g. empty after sanitizing)
+      // must not abort the whole backup import mid-way.
+      try {
+        await MemoryStorage.saveMemory(entry);
+      } catch (err) {
+        warn(`Skipping invalid memory entry during import: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
     const all = await MemoryStorage.getAllMemories();
     setMemories(all);

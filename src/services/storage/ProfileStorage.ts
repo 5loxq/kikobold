@@ -27,25 +27,22 @@ function validateProfile(profile: unknown): profile is Profile {
 export const getProfiles = (): Profile[] => {
   try {
     const data = localStorageGet(PROFILE_STORAGE_KEY);
-    if (!data) {
+    // Only a MISSING key means "never saved" -> seed the defaults. An
+    // explicitly stored empty array (user deleted the last profile) must be
+    // respected - returning the defaults here made deleteProfile a no-op
+    // and resurrected deleted profiles on the next load.
+    if (data === null) {
       return getDefaultProfiles();
     }
-    
+
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed)) {
       warn('Invalid profiles data format, using defaults');
       return getDefaultProfiles();
     }
-    
-    // Filter out invalid profiles
-    const validProfiles = parsed.filter(profile => validateProfile(profile));
-    
-    if (validProfiles.length === 0) {
-      warn('No valid profiles found, using defaults');
-      return getDefaultProfiles();
-    }
-    
-    return validProfiles;
+
+    // Filter out invalid entries; an explicitly empty list stays empty.
+    return parsed.filter(profile => validateProfile(profile));
   } catch (error) {
     logError('Failed to load profiles:', error);
     return getDefaultProfiles();

@@ -60,7 +60,10 @@ export const isSafeUrl = (url: string): boolean => {
   const u = url.trim();
   // Protocol-relative URLs (//evil.example) must not pass: they resolve to
   // a foreign origin and would leak referrer/link context to third parties.
-  if (u.startsWith('//')) {return false;}
+  // Browsers treat '\' like '/' in special schemes, so '/\evil.example'
+  // resolves to 'https://evil.example/' just like '//evil.example' - block
+  // both spellings (and a leading '\', which becomes '//' the same way).
+  if (u.startsWith('//') || u.startsWith('/\\') || u.startsWith('\\')) {return false;}
   return SAFE_URL.test(u);
 };
 
@@ -70,7 +73,10 @@ export const isSafeUrl = (url: string): boolean => {
 export const isSafeImageUrl = (url: string): boolean => {
   const u = url.trim();
   if (/^data:image\//i.test(u) || /^blob:/i.test(u)) {return true;}
-  if (u.startsWith('/') && !u.startsWith('//')) {return true;}
+  // '/\evil.example/x.png' starts with '/' but browsers resolve the
+  // backslash like a slash, turning it into the cross-origin
+  // 'https://evil.example/x.png' - exclude that spelling explicitly.
+  if (u.startsWith('/') && !u.startsWith('//') && !u.startsWith('/\\')) {return true;}
   try {
     return new URL(u, window.location.origin).origin === window.location.origin;
   } catch {
@@ -690,24 +696,26 @@ const MarkdownContent: React.FC<MarkdownContentProps> = ({
           return <br key={index} />;
         }
 
-        // Check for headers
+        // Check for headers. The heading text goes through InlineMarkdown so
+        // **bold**, links, `code` etc. inside a heading render as formatting
+        // instead of literal markers.
         if (block.startsWith('###### ')) {
-          return <Heading6 key={index}>{block.substring(7)}</Heading6>;
+          return <Heading6 key={index}><InlineMarkdown content={block.substring(7)} onLinkClick={onLinkClick} /></Heading6>;
         }
         if (block.startsWith('##### ')) {
-          return <Heading5 key={index}>{block.substring(6)}</Heading5>;
+          return <Heading5 key={index}><InlineMarkdown content={block.substring(6)} onLinkClick={onLinkClick} /></Heading5>;
         }
         if (block.startsWith('#### ')) {
-          return <Heading4 key={index}>{block.substring(5)}</Heading4>;
+          return <Heading4 key={index}><InlineMarkdown content={block.substring(5)} onLinkClick={onLinkClick} /></Heading4>;
         }
         if (block.startsWith('### ')) {
-          return <Heading3 key={index}>{block.substring(4)}</Heading3>;
+          return <Heading3 key={index}><InlineMarkdown content={block.substring(4)} onLinkClick={onLinkClick} /></Heading3>;
         }
         if (block.startsWith('## ')) {
-          return <Heading2 key={index}>{block.substring(3)}</Heading2>;
+          return <Heading2 key={index}><InlineMarkdown content={block.substring(3)} onLinkClick={onLinkClick} /></Heading2>;
         }
         if (block.startsWith('# ')) {
-          return <Heading1 key={index}>{block.substring(2)}</Heading1>;
+          return <Heading1 key={index}><InlineMarkdown content={block.substring(2)} onLinkClick={onLinkClick} /></Heading1>;
         }
 
         // Check for display math ($$...$$)
@@ -872,33 +880,63 @@ const InlineMarkdown: React.FC<InlineMarkdownProps> = ({ content, onLinkClick })
   // Restore the extracted code spans in their placeholders. This is also
   // where every element gets its key: the nodes come out of several
   // passes, so only this loop sees the final flat list and can assign
-  // unique keys.
+  // unique keys. The restore recurses INTO rendered elements: a formatting
+  // pass can carry a placeholder inside its children (e.g. "**fett `code`
+  // mehr**" -> <Strong> with the raw NUL token as child), and a
+  // top-level-only loop would render that token literally.
+  const keyCounter = { n: 0 };
   const restored: React.ReactNode[] = [];
   let restoreKey = 0;
   for (const part of segments) {
-    if (typeof part !== 'string') {
-      restored.push(React.isValidElement(part) ? React.cloneElement(part, { key: `n${restoreKey++}` }) : part);
-      continue;
-    }
-    // The NUL character cannot appear in message text - that is exactly
-    // why it is used as the placeholder sentinel for extracted code spans.
-    // eslint-disable-next-line no-control-regex
-    const pieces = part.split(/\u0000(\d+)\u0000/);
-    for (let i = 0; i < pieces.length; i++) {
-      if (i % 2 === 0) {
-        if (pieces[i]) {
-          restored.push(pieces[i]);
-        }
-      } else {
-        restored.push(
-          <InlineCode key={`code-${restoreKey++}`}>{codeSpans[Number(pieces[i])]}</InlineCode>
-        );
-      }
+    for (const piece of restorePlaceholders(part, codeSpans, keyCounter)) {
+      restored.push(React.isValidElement(piece) ? React.cloneElement(piece, { key: `n${restoreKey++}` }) : piece);
     }
   }
 
   return <>{restored}</>;
 };
+
+// Replace NUL-delimited placeholders with the extracted code spans,
+// recursing into element children so placeholders inside
+// <Strong>/<Link>/... are restored too. Returns a flat list of nodes.
+function restorePlaceholders(
+  node: React.ReactNode,
+  codeSpans: string[],
+  keyRef: { n: number }
+): React.ReactNode[] {
+  if (typeof node === 'string') {
+    // The NUL character cannot appear in message text - that is exactly
+    // why it is used as the placeholder sentinel for extracted code spans.
+    // eslint-disable-next-line no-control-regex
+    const pieces = node.split(/\u0000(\d+)\u0000/);
+    if (pieces.length === 1) {
+      return pieces[0] ? [node] : [];
+    }
+    const out: React.ReactNode[] = [];
+    for (let i = 0; i < pieces.length; i++) {
+      if (i % 2 === 0) {
+        if (pieces[i]) {
+          out.push(pieces[i]);
+        }
+      } else {
+        out.push(
+          <InlineCode key={`code-${keyRef.n++}`}>{codeSpans[Number(pieces[i])]}</InlineCode>
+        );
+      }
+    }
+    return out;
+  }
+  if (React.isValidElement(node)) {
+    const props = node.props as { children?: React.ReactNode };
+    if (props.children === undefined || props.children === null) {
+      return [node];
+    }
+    const childList = Array.isArray(props.children) ? props.children : [props.children];
+    const restoredChildren = childList.flatMap((child) => restorePlaceholders(child, codeSpans, keyRef));
+    return [React.cloneElement(node, undefined, restoredChildren)];
+  }
+  return [node];
+}
 
 // One inline-formatting pass over a segment list. The regex is applied to
 // every plain-string segment; already-rendered nodes pass through

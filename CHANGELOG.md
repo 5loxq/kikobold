@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.45] - 2026-11-21
+
+### Neu
+- **Changelog-Seite in der Hilfe:** Alle „Was ist neu"-Einträge (ab v2.0.0) als eigene Seite im Menü „Hilfe & Rechtliches", neueste zuerst, aktuelle Version hervorgehoben. Sobald es ungelesene Einträge gibt, zeigt der Changelog-Tab und der Versions-Button in der Sidebar-Fußzeile einen Badge. Gesehen markiert wird beim Schließen des „Das ist neu"-Dialogs oder beim Öffnen der Changelog-Seite.
+
+### Sicherheit
+- **Backslash-Bypass in den URL-Filtern geschlossen:** `isSafeUrl`/`isSafeImageUrl` ließen `/\evil.example` passieren — Browser behandeln `\` in special schemes wie `/` und hätten den Link bzw. das Bild auf die fremde Origin `https://evil.example/` aufgelöst (Link zu fremdem Host, Tracking-Pixel). Jetzt werden führende `//`, `/\` und `\` blockiert, plus Regressionstests.
+
+### Behoben
+- **Nachrichtenverlust bei schnellem Doppelklick:** `useChat.addMessage` baute das Nachrichten-Array aus einem evtl. veralteten Snapshot und überschrieb per `updateChatMessages` — zwei überlappende Aufrufe (Senden + gestreamte Antwort) konnten die erste Nachricht verlieren. Neu: `ChatStorage.appendMessages()` hängt atomar in EINER IndexedDB-Transaktion an und liefert den frischen Chat zurück.
+- **Backup-Import:** Ein `null`-Eintrag im `chats`-Array crashte den gesamten Import; eine einzelne invalide Nachricht verwarf den ganzen Chat; kollidierende Chat-IDs überschrieben lokale Chats ohne Warnung. Jetzt: null-sicheres Logging, nur kaputte Nachrichten werden gedroppt, ID-Kollisionen werden auf frische IDs remapped. Import von Memories/Library bricht bei einzelnen kaputten Einträgen nicht mehr ab (per-entry try/catch).
+- **Profilspeicher:** Das Löschen des letzten Profils speicherte `[]`, `getProfiles()` lieferte aber weiterhin die Default-Profile — Löschen „wirkte nicht". Jetzt wird nur ein fehlender Storage-Key mit Defaults gefüllt, ein explizit leeres Array bleibt leer.
+- **Wake-Lock-Race:** `releaseWakeLock()` während eines pending `acquire()` releaste nichts, der später resolvende Sentinel leakte (Bildschirm blieb an). Jetzt mit `pendingAcquires`-Counter und sofortigem Release.
+- **wllama Abort-Clobber:** Das `finally` einer aborteten Generation nullte den `activeAbortController` einer neueren Generation — diese war nicht mehr abbrechbar. Jetzt Identity-Check (`activeAbortController === eigener`).
+- **Inference-Hook-Races:** Der `catch`-Pfad der Generierung setzte `setError`/`setIsGenerating` auch dann, wenn der Aufruf längst von einer neueren Generation abgelöst war (Stale-Guard fehlte); der Success-Pfad des Modell-Loads räumte eine stehengebliebene Watchdog-Fehlermeldung nicht auf (`setError(null)`); beim Wechsel auf wllama wurde das WebLLM-Engine nicht `unload()`ed (GPU-/WASM-Speicher-Leak bis zum Reload).
+- **Progress-Parsing:** `parseWebLLMSizeText` verstand das „1.2GB fetched. 45% completed"-Format nicht (nur MB) — Speed/ETA-Anzeige fiel mitten im GB-Download aus.
+- **Export-Downloads:** `URL.revokeObjectURL` direkt nach `link.click()` konnte den Download in Firefox abbrechen — Revoke ist jetzt um 10 s verzögert (JSON-Export + Markdown-Download).
+- **`loadChat` zeigte gelöschte Chats weiter an** (null-Result wurde ignoriert) — State wird jetzt geleert.
+- **E2E-Test repariert:** `e2e/e2e-test.mjs` importierte `playwright-core`, das war nirgends als Dependency deklariert (`ERR_MODULE_NOT_FOUND`) — jetzt in `devDependencies`.
+
 ## [4.3.44] - 2026-11-03
 
 ### Neu (Quick-Win-Runde aus der Ideensammlung)

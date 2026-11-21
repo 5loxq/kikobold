@@ -38,7 +38,9 @@
     "dropToRemove": "Drop here to remove from the folder",
     "images": "Images (Alpha)",
     "whatsNewHint": "What's new - open the changelog",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "changelog": "Changelog",
+    "changelogNewBadge": "{{count}} new changelog entries"
   },
   "chat": {
     "welcome": "Welcome to KI Kobold",
@@ -386,6 +388,12 @@
       "item3": "Download a chat as a Markdown file – next to the existing JSON backup.",
       "item4": "Diagnostic report in the help section: copyable system and log info for support requests.",
       "item5": "Voice input now shows a privacy notice before first use (browser speech recognition does not run locally)."
+    },
+    "v4345": {
+      "item1": "New: changelog page in the help section – all changes at a glance, the current version is highlighted. The menu shows a badge when there are new entries.",
+      "item2": "Security: link and image URLs containing a backslash (e.g. /\\evil.example) are now blocked – browsers would otherwise have resolved them to a foreign address.",
+      "item3": "Fixed: backup import could overwrite existing chats and single broken entries aborted the whole import; deleting the last profile now sticks.",
+      "item4": "Fixed: messages could be lost on a fast double-send, wake-lock/abort races (screen staying on, generation not cancellable), download aborts on export in Firefox, and the GB display during model download."
     }
   },
   "memory": {
@@ -947,5 +955,11 @@
   "update": {
     "available": "New version available",
     "reload": "Reload"
+  },
+  "changelog": {
+    "title": "Changelog",
+    "subtitle": "All notable changes to KI Kobold, newest first. You are using version v{{version}}.",
+    "currentBadge": "current version",
+    "backToChat": "Back to chat"
   }
 }

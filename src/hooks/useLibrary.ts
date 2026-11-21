@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as LibraryStorage from '../services/storage/LibraryStorage';
-import { error as logError } from '../services/logging';
+import { error as logError, warn } from '../services/logging';
 
 
 export const useLibrary = (): {
@@ -40,8 +40,13 @@ export const useLibrary = (): {
   const importLibraryFiles = useCallback(async (files: LibraryStorage.LibraryFile[]): Promise<void> => {
     for (const file of files) {
       // Upsert by name: a backup containing an existing name must replace
-      // it, not create a permanent duplicate with a second id.
-      await LibraryStorage.upsertLibraryFileByName(file);
+      // it, not create a permanent duplicate with a second id. Per-entry
+      // catch: one broken file must not abort the whole backup import.
+      try {
+        await LibraryStorage.upsertLibraryFileByName(file);
+      } catch (err) {
+        warn(`Skipping invalid library file during import: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
     const all = await LibraryStorage.getAllLibraryFiles();
     setLibraryFiles(all);

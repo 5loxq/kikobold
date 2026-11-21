@@ -5,9 +5,10 @@ import { ChatWindow } from '../Chat/ChatWindow';
 import { hasSeenWelcome, markWelcomeSeen, WelcomeScreen } from './WelcomeScreen';
 import { GuidedTour, hasSeenTour, resetTourSeen } from './GuidedTour';
 import { ALL_WHATS_NEW_ENTRIES, WhatsNewDialog } from './WhatsNewDialog';
-import { getLastSeenVersion, getWhatsNewSince, setLastSeenVersion, type WhatsNewEntry } from '../../services/whats-new';
+import { acknowledgeWhatsNew, getLastSeenVersion, getWhatsNewSince, setLastSeenVersion, type WhatsNewEntry } from '../../services/whats-new';
 const ProfileManager = lazy(() => import('../Profiles/ProfileManager').then(m => ({ default: m.ProfileManager })));
 const HelpPage = lazy(() => import('../Help/HelpPage').then(m => ({ default: m.HelpPage })));
+const ChangelogPage = lazy(() => import('../Help/ChangelogPage').then(m => ({ default: m.ChangelogPage })));
 const RoadmapPage = lazy(() => import('../Help/RoadmapPage').then(m => ({ default: m.RoadmapPage })));
 const WikiPage = lazy(() => import('../Help/WikiPage').then(m => ({ default: m.WikiPage })));
 const ModelsPage = lazy(() => import('../Models/ModelsPage').then(m => ({ default: m.ModelsPage })));
@@ -49,7 +50,7 @@ import {
 } from '../../services/storage/FolderStorage';
 import { buildMemoryPromptBlock } from '../../services/storage/MemoryStorage';
 import { isDarkMode as checkDarkMode, setThemeMode } from '../../services/theme';
-import { error as logError } from '../../services/logging';
+import { error as logError, warn } from '../../services/logging';
 import { buildPromptWithDocuments, type DocumentAttachment, type ImageAttachment } from '../../services/attachments';
 import { stripHiddenPartsText, trimHistoryToCharBudget } from '../../services/llm/text-processing';
 import { downloadEta } from '../../utils/format';
@@ -58,7 +59,7 @@ import { localStorageGet, localStorageSet } from '../../services/storage/local-s
 import { ttsSpeak } from '../../services/tts';
 
 
-type ActiveTab = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
+type ActiveTab = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
 
 export const MainLayout: FC = () => {
   const { t, i18n } = useTranslation();
@@ -305,7 +306,11 @@ export const MainLayout: FC = () => {
     }
     autoLoadedModelRef.current = modelId;
     setPendingModelId(modelId);
-    loadModel(modelId).finally(() => setPendingModelId(null));
+    // .catch added: loadModel handles its errors internally today, but a
+    // future throw would otherwise surface as an unhandled rejection here.
+    loadModel(modelId)
+      .catch(() => undefined)
+      .finally(() => setPendingModelId(null));
   }, [activeModel?.id, isLoading, currentModelId, isModelDownloaded, loadModel]);
 
   // Start directly in a fresh chat on first visit (or when the last chat was
@@ -586,10 +591,27 @@ export const MainLayout: FC = () => {
   };
 
   const handleImportChats = async (importedChats: Chat[], importedMemories: MemoryEntry[], importedLibrary: LibraryFile[], importedFolders?: ChatFolder[]): Promise<void> => {
-    // Import each chat into the database
-    for (const importedChat of importedChats) {
-      await ChatStorage.saveChat(importedChat);
+    // Import each chat into the database. Imported chats keep their original
+    // IDs - a plain put() would silently OVERWRITE a local chat with the
+    // same ID (and duplicate IDs inside the file would overwrite each
+    // other), so colliding IDs are remapped to fresh ones first.
+    const usedIds = new Set<string>();
+    for (const existing of await ChatStorage.getChatMetadatas()) {
+      usedIds.add(existing.id);
     }
+    const remapped: Chat[] = [];
+    for (const importedChat of importedChats) {
+      let chat = importedChat;
+      if (usedIds.has(chat.id)) {
+        const now = Date.now();
+        chat = { ...chat, id: `chat_${now}_${Math.random().toString(36).slice(2, 11)}` };
+        warn(`Import: chat ID collision remapped to ${chat.id} (title "${importedChat.title}")`);
+      }
+      usedIds.add(chat.id);
+      remapped.push(chat);
+      await ChatStorage.saveChat(chat);
+    }
+    importedChats = remapped;
     // Restore memory entries contained in the export file (if any)
     if (importedMemories.length > 0) {
       await importMemories(importedMemories);
@@ -1032,6 +1054,12 @@ export const MainLayout: FC = () => {
           </Suspense>
         )}
 
+        {activeTab === 'changelog' && (
+          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+            <ChangelogPage onNavigateBack={() => setActiveTab('chat')} />
+          </Suspense>
+        )}
+
         {activeTab === 'roadmap' && (
           <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
             <RoadmapPage onNavigateBack={() => setActiveTab('chat')} />
@@ -1090,7 +1118,11 @@ export const MainLayout: FC = () => {
       {whatsNewEntries.length > 0 && (
         <WhatsNewDialog
           entries={whatsNewEntries}
-          onClose={() => setWhatsNewEntries([])}
+          onClose={() => {
+            setWhatsNewEntries([]);
+            // Closing the dialog counts as "seen" - clears the sidebar badge.
+            acknowledgeWhatsNew(appVersion);
+          }}
         />
       )}
     </div>
