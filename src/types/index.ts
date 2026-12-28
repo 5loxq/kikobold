@@ -54,6 +54,14 @@ export interface MemoryEntry {
   /** Optional predefined field key (e.g. 'name', 'work') - entries with a
    *  field are rendered as "Label: value" in the injected memory block */
   field?: string;
+  /** Injection scope (v4.3.52, ideas 85a/88): 'always' injects the entry on
+   *  every request like before (default); 'keyword' injects it only when
+   *  one of `keywords` matches the outgoing prompt. */
+  mode?: 'always' | 'keyword';
+  /** Keywords for mode 'keyword' - case-insensitive substring match against
+   *  the request. Plain extra field: survives the storage round-trip like
+   *  `stats`/`pinned`, no schema bump needed. */
+  keywords?: string[];
   createdAt: number;
   updatedAt: number;
 }

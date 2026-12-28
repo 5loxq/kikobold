@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.52] - 2026-12-28
+
+### Neu („Wissen“ — 88 + 85a, Vorstufe zum großen RAG)
+- **Wissensspeicher mit Geltungsbereich (88):** Gedächtnis-Einträge steuern jetzt, wann sie in den System-Prompt injiziert werden: wie bisher immer — oder nur, wenn eines ihrer Keywords in der Frage auftaucht. Memory-Einträge mit Tags, passende werden injiziert (85a): das Fundament für 87 (echtes RAG), ohne Embeddings (85b bleibt geplant).
+- **Technik:** `MemoryEntry.mode` + `keywords` (Extra-Felder überleben den Storage-Round-trip wie `stats`/`pinned`, kein Schema-Bump). Keyword-Filter in `buildMemoryPromptBlock` mit Kontext-Parameter — MainLayout reicht die ausgehende Frage (inkl. Bibliotheks-Referenzen) bzw. die erneut gestellte Frage durch; Matching case-insensitive als Substring (deutsche Komposita wie „Backblech“ treffen „backen“). Speicherung sanitisiert Keywords (Tag-Strip, max. 8 á 40 Zeichen, dedupliziert); Keyword-Modus ohne Keywords fällt sicher auf „immer“ zurück. Import/Export trägt die Felder mit (wie gehabt über die Entry-Objekte).
+- **UI:** Im Gedächtnis hat jeder Eintrag im Bearbeiten-Modus einen Geltungsbereich-Umschalter („Immer injizieren“ / „Bei Keywords“) + Keyword-Eingabe; in der Liste trägt jedes Schlüsselwort-gesteuerte Eintrag ein 🏷️-Badge mit seinen Keywords. Intro-, Hilfe- und Gedächtnis-Texte erweitert (de+en synchron). Roadmap: docs2 präzisiert auf das verbleibende echte RAG.
+- **Tests:** Neue Unit-Tests für den Keyword-Filter (logic.test.ts, 5 Fälle) + E2E-Smoke „Memory page mentions injection scope“.
+
 ## [4.3.51] - 2026-12-28
 
 ### Roadmap erneuert (Konvention seit v4.3.46)

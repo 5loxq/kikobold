@@ -170,6 +170,9 @@ aktiven Profils.
 
 Die vollständige Versionshistorie steht in [CHANGELOG.md](CHANGELOG.md). Die wichtigsten Etappen:
 
+### 4.3.52 (2026-12-28)
+- „Wissen“: Gedächtnis-Einträge mit Geltungsbereich — immer injizieren oder nur bei Keywords (85a/88, Vorstufe zum RAG); Roadmap-RAG-Text präzisiert
+
 ### 4.3.51 (2026-12-28)
 - Roadmap erneuert: ausgelieferte Globale Suche gestrichen; neue geplante Richtungen: Chat-Verzweigungen, lokale Whisper-Spracherkennung, Wissensspeicher (RAG), Komplett-Backup inkl. Modelle, native iOS-App (Tauri)
 

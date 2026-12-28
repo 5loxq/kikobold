@@ -266,6 +266,9 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4352": {
+      "item1": "Wissen mit Geltungsbereich: Gedächtnis-Einträge können immer injiziert werden - oder nur, wenn eines ihrer Keywords in der Frage auftaucht. Das Fundament für das spätere RAG (Embeddings bleiben geplant)."
+    },
     "v4351": {
       "item1": "Roadmap erneuert: Die ausgelieferte Globale Suche steht nur noch im Changelog. Neu als geplante Richtungen: Chat-Verzweigungen, lokale Spracherkennung (Whisper), Wissensspeicher (RAG), komplettes Backup inklusive Modelle und eine native iOS-App."
     },
@@ -429,7 +432,7 @@
   },
   "memory": {
     "title": "Gedächtnis",
-    "introText": "Hier schreibst du Fakten über dich selbst hinein, die die KI bei jeder Nachricht kennen soll. Die Einträge gelten für alle Chats und werden beim Export als Backup mitgespeichert. Die KI liest das Gedächtnis mit, speichert aber nichts selbst: Sie merkt sich nicht automatisch, was du erzählst.",
+    "introText": "Hier schreibst du Fakten über dich selbst hinein, die die KI bei jeder Nachricht kennen soll. Die Einträge gelten für alle Chats und werden beim Export als Backup mitgespeichert. Die KI liest das Gedächtnis mit, speichert aber nichts selbst: Sie merkt sich nicht automatisch, was du erzählst. Jeder Eintrag hat einen Geltungsbereich: immer injizieren - oder nur, wenn eines seiner Keywords in deiner Frage auftaucht.",
     "fieldsTitle": "Über mich",
     "fieldsHint": "Wird automatisch gespeichert, sobald du das Feld verlässt. Leeren löscht den Eintrag.",
     "fieldName": "Name",
@@ -441,6 +444,11 @@
     "fieldLocation": "Wohnort",
     "fieldLocationPlaceholder": "z.B. Musterstadt",
     "newEntry": "Weiterer Eintrag",
+    "scope": "Geltungsbereich",
+    "scopeAlways": "Immer injizieren",
+    "scopeKeyword": "Bei Keywords",
+    "keywordsPlaceholder": "z.B. backen, brot, rezept - getrennt mit Komma",
+    "keywordBadge": "injiziert bei: {{keywords}}",
     "placeholder": "z.B. Ich bin Max und wohne in Musterstadt.",
     "add": "Hinzufügen",
     "save": "Speichern",
@@ -534,7 +542,7 @@
     "profilesTitle": "Profile",
     "profilesDescription": "Profile steuern, wie sich die KI verhält: Der System-Prompt legt die Persönlichkeit fest (zum Beispiel 'Antworte kurz und präzise'), die Temperatur bestimmt, wie kreativ oder sachlich die Antworten ausfallen. Das aktive Profil kannst du im Chat oben umschalten, es gilt für alle Nachrichten, die du danach sendest.",
     "memoryTitle": "Gedächtnis - was die KI über dich weiß",
-    "memoryText": "Normalerweise kennt die KI nur den aktuellen Chat (siehe oben). Im Menü unter 'Gedächtnis' kannst du Fakten über dich hinterlegen, die dann bei jeder Nachricht in jedem Chat mitgegeben werden - mit fertigen Feldern für Name, Arbeit, Hobbys und Wohnort plus eigenen freien Einträgen. Die KI liest diese Einträge, speichert aber nichts selbst: Was du im Chat erzählst, wird nicht automatisch gemerkt. Einträge kannst du jederzeit bearbeiten oder löschen. Das Gedächtnis ist begrenzt (insgesamt 1000 Zeichen), damit die kleinen Modelle nicht überfordert werden.",
+    "memoryText": "Normalerweise kennt die KI nur den aktuellen Chat (siehe oben). Im Menü unter 'Gedächtnis' kannst du Fakten über dich hinterlegen, die dann bei jeder Nachricht in jedem Chat mitgegeben werden - mit fertigen Feldern für Name, Arbeit, Hobbys und Wohnort plus eigenen freien Einträgen. Die KI liest diese Einträge, speichert aber nichts selbst: Was du im Chat erzählst, wird nicht automatisch gemerkt. Einträge kannst du jederzeit bearbeiten oder löschen. Das Gedächtnis ist begrenzt (insgesamt 1000 Zeichen), damit die kleinen Modelle nicht überfordert werden. Über den Geltungsbereich steuerst du, wann ein Eintrag mitkommt: immer - oder nur, wenn eines seiner Keywords in der Frage auftaucht.",
     "memoryHowTo": "Beispiel: 'Ich bin Max', 'Ich arbeite als Bäcker', 'Ich mag Wandern und Gaming'.",
     "importExportTitle": "Import & Export",
     "importExportIntro": "Deine Chats gehören dir - du kannst sie jederzeit sichern, auf ein anderes Gerät mitnehmen oder wiederherstellen:",
@@ -602,7 +610,7 @@
     "chat4": "Lokale Spracherkennung (Whisper): Diktieren ohne Cloud - das Sprachmodell läuft selbst im Browser.",
     "docsTitle": "Dokumente & Wissen",
     "docs1": "PDF oder Textdatei einlesen und Fragen dazu stellen - lokal.",
-    "docs2": "Wissensspeicher (RAG): Dokumente einmal einlesen und in jedem Chat Fragen dazu stellen - der große Bruder der Datei-Fragen, komplett lokal.",
+    "docs2": "Echtes RAG mit Embeddings: Dokumente und Notizen automatisch zur passenden Frage finden - die Erweiterung des Wissensspeichers, komplett lokal.",
     "privacyTitle": "Privatsphäre & Kontrolle",
     "privacy1": "App-Sperre per PIN oder Fingerabdruck.",
     "privacy2": "Inkognito-Chat ohne Spuren.",
