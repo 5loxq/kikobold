@@ -166,7 +166,8 @@ const DARK_THEME: PrismTheme = {
     {
       types: ['comment', 'prolog', 'doctype', 'cdata', 'punctuation'],
       style: {
-        color: '#8892b0',
+        // Contrast on #2d3748 (WCAG AA 4.5:1): 5.68 (#8892b0 was 3.87)
+        color: '#a6b3cc',
         fontStyle: 'italic',
       },
     },
@@ -209,7 +210,7 @@ const DARK_THEME: PrismTheme = {
     {
       types: ['regex', 'important', 'variable'],
       style: {
-        color: '#f87171',
+        color: '#fca5a5', // 6.32:1 (#f87171 was 4.33)
       },
     },
     {
@@ -242,7 +243,8 @@ const LIGHT_THEME: PrismTheme = {
     {
       types: ['comment', 'prolog', 'doctype', 'cdata', 'punctuation'],
       style: {
-        color: '#9ca3af',
+        // Contrast on #f8fafc checked for WCAG AA (4.5:1): 4.55
+        color: '#64748b',
         fontStyle: 'italic',
       },
     },
@@ -255,37 +257,37 @@ const LIGHT_THEME: PrismTheme = {
     {
       types: ['property', 'tag', 'boolean', 'number', 'constant', 'symbol', 'deleted'],
       style: {
-        color: '#f59e0b',
+        color: '#b45309', // 4.80:1
       },
     },
     {
       types: ['selector', 'attr-name', 'string', 'char', 'builtin', 'inserted'],
       style: {
-        color: '#10b981',
+        color: '#047857', // 5.24:1
       },
     },
     {
       types: ['operator', 'entity', 'url'],
       style: {
-        color: '#f59e0b',
+        color: '#b45309', // 4.80:1
       },
     },
     {
       types: ['atrule', 'attr-value', 'keyword'],
       style: {
-        color: '#3b82f6',
+        color: '#1d4ed8', // 6.41:1
       },
     },
     {
       types: ['function', 'class-name'],
       style: {
-        color: '#10b981',
+        color: '#0f766e', // 5.23:1
       },
     },
     {
       types: ['regex', 'important', 'variable'],
       style: {
-        color: '#ef4444',
+        color: '#b91c1c', // 6.18:1
       },
     },
     {
@@ -571,7 +573,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, maxHeight }) => 
 
 // Inline code
 const InlineCode: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <code className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-red-600 dark:text-red-400 rounded font-mono text-sm">
+  <code className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-red-700 dark:text-red-400 rounded font-mono text-sm">
     {children}
   </code>
 );

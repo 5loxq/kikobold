@@ -438,6 +438,9 @@
       "item1": "Barrierefreiheit & Sicherheit: Screenshot-Review mit axe-core über alle 19 Ansichten (hell und dunkel) — 0 Verstöße. Fokus-Reihenfolge, Skip-Link, Dialog-Fallen und Kontraste nachgemessen; Kontraste im Seitenmenü und in der Bild-Werkstatt angehoben, Profilkarten ohne verschachtelte Buttons, jede Seite mit genau einer Hauptüberschrift.",
       "item2": "Tastenkürzel abschaltbar: J/K/C/? lassen sich in den Einstellungen unter Barrierefreiheit ausschalten (WCAG 2.1.4).",
       "item3": "Sicherheit: axe-core-Prüfung läuft jetzt in der CI mit (19 Ansichten, hell+dunkel), Unit-Tests ebenfalls; GitHub-Workflows mit Minimalrechten, Abhängigkeiten aktualisiert (Vite 8.4.6, typescript-eslint 8.79 — verbleibende Audit-Funde nur in der Node-Bildkette ohne Browserbezug)."
+    },
+    "v4354": {
+      "item1": "Kontrast in Code-Blöcken: die Syntaxfarben (Kommentare, Zahlen, Strings, Schlüsselwörter) erreichen jetzt überall mindestens 4.5:1 in Hell und Dunkel (WCAG AA) — hellere Schrift war auf weißem Grund zu blass."
     }
   },
   "memory": {
