@@ -69,6 +69,21 @@ export const ChangelogPage: React.FC<ChangelogPageProps> = ({ onNavigateBack }) 
           })}
         </div>
 
+        {/* Older versions: full history lives on GitHub - this page only
+            carries the curated WHATS_NEW entries. */}
+        <p className="text-sm text-center text-zinc-500 dark:text-zinc-400 mt-6">
+          {t('changelog.olderVersionsPrefix')}{' '}
+          <a
+            href="https://github.com/5loxq/kikobold/blob/main/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-indigo-600 dark:text-indigo-400 underline hover:text-indigo-500"
+          >
+            {t('changelog.olderVersionsLink')}
+          </a>
+          .
+        </p>
+
         <section className="text-center mt-8">
           <button
             onClick={() => (onNavigateBack ? onNavigateBack() : window.close())}

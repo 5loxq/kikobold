@@ -211,7 +211,7 @@
     "modelsCount": "{{count}} Modelle ({{size}})",
     "storageUsage": "Speicher belegt: {{used}} von {{total}}",
     "backupTitle": "Backup erstellen & wiederherstellen",
-    "backupText": "Das Backup enthält alle Chats, das Gedächtnis und die Bibliothek als eine JSON-Datei - ideal zum Sichern oder für den Umzug auf ein anderes Gerät. Beim Import werden Chats mit gleicher ID überschrieben, Gedächtnis und Bibliothek werden ergänzt.",
+    "backupText": "Das Backup enthält alle Chats, das Gedächtnis und die Bibliothek als eine JSON-Datei - ideal zum Sichern oder für den Umzug auf ein anderes Gerät. Beim Import bekommen Chats mit bereits vorhandener ID automatisch eine frische ID, Gedächtnis und Bibliothek werden ergänzt.",
     "exportAll": "Alles exportieren",
     "importBackup": "Backup importieren",
     "importSuccess": "Backup erfolgreich wiederhergestellt!",
@@ -261,6 +261,12 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4346": {
+      "item1": "Impressum & Datenschutz aktualisiert: Open-Source-Status (github.com/5loxq/kikobold, MIT) jetzt korrent angegeben, alle Modell-Anbieter und Lizenzen genannt, neuer Abschnitt zur Browser-Spracherkennung (läuft nicht lokal) in der Datenschutzerklärung.",
+      "item2": "Hilfe-Seite auf den aktuellen Stand gebracht: aktuelle Modell-Namen (Gemma 4, Qwen 3.5), Bildverständnis der multimodalen Modelle, korrekte Beschreibung des Verlaufs-Kontexts (Zeichen-Budget) und des Imports (neue IDs statt Überschreiben).",
+      "item3": "Roadmap aufgeräumt: bereits ausgelieferte features (Chat-Zusammenfassung, Markdown-Export, Gedächtnis, Teilen) removed - sie stehen jetzt nur noch im Changelog, der zusätzlich auf die vollständige Historie auf GitHub verlinkt.",
+      "item4": "Repo-Hygiene: E2E-Tageslauf der Website-Tests wieder aktiv, deploy-Skript ohne hartcodierte Serverdaten, README-Modelltabelle mit der App synchronisiert, security.txt bis 2028 verlängert."
+    },
     "title": "Das ist neu",
     "subtitle": "Seit deinem letzten Besuch hat sich einiges getan:",
     "closeButton": "Alles klar!",
@@ -495,11 +501,11 @@
     "modelsCannotTitle": "Das können die Modelle nicht",
     "modelsCannot1": "Kein Internetzugriff: keine aktuellen Nachrichten, Börsenkurse oder Wetterdaten",
     "modelsCannot2": "Begrenztes Wissen - kleine Modelle machen Fehler und erfinden manchmal Fakten. Wichtiges immer selbst prüfen!",
-    "modelsCannot3": "Keine Bild- oder Dateianalyse - die KI versteht nur Text",
+    "modelsCannot3": "Bilder verstehen nur die multimodalen Modelle (LFM 2.5 1.6B, Gemma 4 E2B) - die anderen Modelle arbeiten rein mit Text",
     "modelsCannot4": "Kein Gedächtnis über den Chat hinaus - die KI merkt sich nichts von selbst. Abhilfe schafft das 'Gedächtnis' (siehe unten)",
-    "modelsHint": "LFM 2.5 läuft in jedem Browser (auch Firefox), ist dort aber deutlich langsamer. Gemma 2 und Qwen 2 brauchen Chrome oder Edge und sind dort sehr schnell.",
+    "modelsHint": "LFM 2.5 und Gemma 4 E2B laufen in jedem Browser (auch Firefox), dort aber langsamer über WASM. Qwen 3.5 und Qwen 3 brauchen Chrome oder Edge (WebGPU) und sind dort sehr schnell.",
     "contextTitle": "Wie die KI deinen Chat versteht",
-    "contextText": "Die KI erhält bei jeder Nachricht die letzten 10 Nachrichten des aktuellen Chats als Verlauf - ältere Nachrichten fließen nicht mehr mit ein. Bei sehr langen Chats 'vergisst' die KI den Anfang. Starte einen neuen Chat, um ganz frisch anzufangen. Importierte Chats werden genauso behandelt: Auch dort kennt die KI die jeweils letzten 10 Nachrichten.",
+    "contextText": "Die KI erhält bei jeder Nachricht die jüngsten Nachrichten des aktuellen Chats als Verlauf - so viele, wie in ein Zeichen-Budget von etwa 12.000 Zeichen passen (System-Prompt, Gedächtnis und die neue Nachricht gehen immer vorab vom Budget ab). Die ältesten Nachrichten fließen als Erste raus - bei sehr langen Chats 'vergisst' die KI also den Anfang. Starte einen neuen Chat, um ganz frisch anzufangen. Importierte Chats werden genauso behandelt.",
     "profilesTitle": "Profile",
     "profilesDescription": "Profile steuern, wie sich die KI verhält: Der System-Prompt legt die Persönlichkeit fest (zum Beispiel 'Antworte kurz und präzise'), die Temperatur bestimmt, wie kreativ oder sachlich die Antworten ausfallen. Das aktive Profil kannst du im Chat oben umschalten, es gilt für alle Nachrichten, die du danach sendest.",
     "memoryTitle": "Gedächtnis - was die KI über dich weiß",
@@ -511,9 +517,9 @@
     "importExportList2": "'Teilen' kopiert den aktuellen Chat als lesbaren Text in die Zwischenablage",
     "importExportList3": "Menü → Daten: komplettes Backup aus allen Chats, dem Gedächtnis und der Bibliothek erstellen",
     "importExportList4": "Menü → Daten: Backup importieren (auch auf einem anderen Gerät oder Browser) oder alle Daten löschen",
-    "importExportHint": "Beim Import werden Chats mit gleicher ID überschrieben, es entstehen keine Duplikate. Export-Dateien enthalten dein Gedächtnis und deine Bibliothek und stellen beides beim Import wieder her. Wichtig: Alles liegt in der Datenbank deines Browsers - wer die Browserdaten löscht, verliert den Verlauf. Exportiere deshalb regelmäßig ein Backup (Menü → Daten), wenn dir deine Chats wichtig sind.",
+    "importExportHint": "Beim Import bekommen Chats, deren ID bereits existiert, automatisch eine frische ID - deine bestehenden Chats bleiben dadurch unverändert und erhalten, es gehen keine Daten verloren. Export-Dateien enthalten dein Gedächtnis und deine Bibliothek und stellen beides beim Import wieder her. Wichtig: Alles liegt in der Datenbank deines Browsers - wer die Browserdaten löscht, verliert den Verlauf. Exportiere deshalb regelmäßig ein Backup (Menü → Daten), wenn dir deine Chats wichtig sind.",
     "attachmentsTitle": "Anhänge & Bibliothek",
-    "attachmentsIntro": "Du kannst der KI Dateien mitgeben - aber nur, was sie auch verarbeiten kann. Die KI versteht ausschließlich Text.",
+    "attachmentsIntro": "Du kannst der KI Dateien mitgeben - Text versteht jedes Modell, Bilder nur die multimodalen Modelle (LFM 2.5 1.6B, Gemma 4 E2B).",
     "attachCanTitle": "Was funktioniert",
     "attachCan1": "Textdateien als Anhang: .txt, .md, .csv, .json, Code-Dateien (.py, .js, .ts, ...) und mehr - bis 512 KB pro Datei, maximal 3 pro Nachricht (über die Büroklammer 📎)",
     "attachCan2": "Bilder (PNG, JPG, WebP, GIF bis 4 MB) - aber nur mit einem multimodalen Modell wie LFM 2.5, das Bilder versteht",
@@ -555,7 +561,7 @@
   },
   "roadmap": {
     "title": "Roadmap",
-    "intro": "Hier kannst du nachlesen, welche Verbesserungen und Features für KI Kobold geplant sind. Die Liste zeigt die Richtung, in die es gehen soll - zum Ausprobieren, Mitsprechen und Vorfreuen.",
+    "intro": "Hier kannst du nachlesen, welche Verbesserungen und Features für KI Kobold noch geplant sind. Die Liste zeigt die Richtung, in die es gehen soll - zum Ausprobieren, Mitsprechen und Vorfreuen. Ausgelieferte Features verschwinden von hier und landen im Changelog.",
     "noTimeline": "Wichtig: Diese Roadmap hat keine zeitliche Abfolge. Es gibt keine Termine, keine Reihenfolge und keine Zusagen - die Punkte sind Ideen, an denen gearbeitet werden soll. Manches kommt vielleicht bald, manches später, und die Liste kann sich jederzeit ändern.",
     "imagesTitle": "Bild-Studio",
     "images1": "Bild-zu-Bild: eigenes Foto als Vorlage neu erzeugen.",
@@ -566,18 +572,14 @@
     "chat1": "Assistenten-Rollen: Übersetzer, Lektor & eigene Charaktere.",
     "chat2": "Antworten zweier Modelle nebeneinander vergleichen.",
     "chat3": "Globale Suche über alle Chats.",
-    "chat4": "Dauerhaftes Gedächtnis für wichtige Infos.",
     "docsTitle": "Dokumente & Wissen",
     "docs1": "PDF oder Textdatei einlesen und Fragen dazu stellen - lokal.",
-    "docs2": "Lange Chats auf Knopfdruck zusammenfassen.",
-    "docs3": "Chats als Markdown-Datei exportieren.",
     "privacyTitle": "Privatsphäre & Kontrolle",
     "privacy1": "App-Sperre per PIN oder Fingerabdruck.",
     "privacy2": "Inkognito-Chat ohne Spuren.",
     "privacy3": "Chats automatisch nach X Tagen löschen.",
     "extTitle": "Erweiterbarkeit",
     "ext1": "Eigene GGUF-Modelle einbinden.",
-    "ext2": "Chats als Datei teilen.",
     "closeRoadmap": "Zurück zum Chat"
   },
   "wiki": {
@@ -744,7 +746,7 @@
       "s2": "Versteht Bilder (Vision) über die mitgelieferte mmproj-Datei",
       "s3": "Sehr gute Qualität für seine Größe (2B effektive Parameter)",
       "s4": "Offizielles Google-QAT-Modell (Apache-2.0-Lizenz)",
-      "w1": "Riesiger Download: 3,3 GB plus ~1 GB Vision-Datei",
+      "w1": "Riesiger Download: 3,1 GB plus ~1 GB Vision-Datei",
       "w2": "Läuft auf dem Prozessor (WASM) - deutlich langsamer als WebGPU-Modelle",
       "w3": "Braucht viel RAM - auf Mobilgeräten und schwachen Rechnern nicht empfohlen",
       "w4": "Kein automatischer Fallback für andere Modelle",
@@ -831,7 +833,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "subtitle": "Stand: Oktober 2026",
+    "subtitle": "Stand: Dezember 2026",
     "controllerTitle": "Verantwortlicher",
     "controllerText": "Verantwortlicher für die Datenverarbeitung auf dieser Website ist Roman Thiel, Betreiber von kikobold.net (Anschrift siehe unten).",
     "localTitle": "Wie KI Kobold arbeitet - alles bleibt auf deinem Gerät",
@@ -851,7 +853,10 @@
     "rightsText2": "Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Anfragen zu Datenschutz richtest du bitte an die E-Mail-Adresse unten.",
     "addressTitle": "Anschrift",
     "contactEmailLabel": "E-Mail für Datenschutz-Anfragen",
-    "backToChat": "Zurück zum Chat"
+    "backToChat": "Zurück zum Chat",
+    "modelsText3": "Die Chat-Modelle stammen von LiquidAI (LFM 2.5), Alibaba/Qwen und Google (Gemma); das Bildmodell LCM DreamShaper v7 unterliegt der CreativeML Open RAIL-M-Lizenz. Alle Modelle werden unverändert ausgeliefert - Quellen und Lizenzen stehen im GitHub-Repository (github.com/5loxq/kikobold).",
+    "speechTitle": "Spracheingabe (Diktierfunktion)",
+    "speechText": "Die optionale Spracheingabe nutzt die Spracherkennung deines Browsers (Web-Speech-API) - und die läuft nicht lokal: Chrome sendet das Audio an Google-Server, Edge an Microsoft-Server, Safari nutzt Apples Diktier-Infrastruktur (teils auf dem Gerät, teils über Apple-Server). Die Verbindung geht direkt vom Browser an den Hersteller: kikobold.net hat keinen Server, der dein Audio sieht, speichert oder weiterleitet. Vor der ersten Nutzung erscheint deshalb ein Privatsphäre-Hinweis, den du bestätigen musst. Alle anderen Funktionen (Chat-Modelle, Bildgenerierung, Speicherung) laufen vollständig lokal auf deinem Gerät; Firefox unterstützt die Spracheingabe gar nicht. Rechtsgrundlage für das Senden des Audios an den Hersteller deines Browsers ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du im Hinweis jederzeit ablehnen kannst."
   },
   "imprint": {
     "title": "Impressum",
@@ -865,7 +870,7 @@
     "linksTitle": "Haftung für Links",
     "linksText": "Diese Website enthält Links zu externen Websites Dritter (etwa zu Modell-Anbietern wie HuggingFace). Auf deren Inhalte haben wir keinen Einfluss und können daher keine Gewähr für sie übernehmen. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar.",
     "copyrightTitle": "Urheberrecht",
-    "copyrightText": "Die App ist derzeit nicht öffentlich im Git veröffentlicht - der Quellcode liegt in einem privaten Repository. Eine Veröffentlichung unter der MIT-Lizenz ist in Planung. Die eingebundenen KI-Modelle stehen unter den Lizenzen ihrer jeweiligen Anbieter (LiquidAI, Qwen/Alibaba) und werden unverändert aus öffentlichen Quellen ausgeliefert.",
+    "copyrightText": "Die App ist Open Source: Der vollständige Quellcode ist öffentlich verfügbar unter github.com/5loxq/kikobold (MIT-Lizenz) - du kannst ihn einsehen, prüfen und selbst betreiben. Die eingebundenen KI-Modelle stehen unter den Lizenzen ihrer jeweiligen Anbieter (LiquidAI, Qwen/Alibaba, Google) und werden unverändert aus öffentlichen Quellen ausgeliefert; das Bildmodell LCM DreamShaper v7 unterliegt der CreativeML Open RAIL-M-Lizenz.",
     "backToChat": "Zurück zum Chat",
     "usageTitle": "Nutzungsbedingungen / Untersagung bestimmter Inhalte",
     "usageText": "Die Nutzung der KI-Funktionen dieser Website - insbesondere der lokalen Bildgenerierung - ist ausschließlich für rechtmäßige Zwecke gestattet. Pornografische Inhalte, sexuell explizite Inhalte sowie sämtliche Inhalte mit Bezug zu Kindern oder Minderjährigen (einschließlich virtueller bzw. KI-generierter kinderpornografischer Inhalte, § 184b StGB) sind untersagt. Technische Schutzmaßnahmen (automatische Prompt- und Bildprüfung) sollen die Erstellung solcher Inhalte verhindern; ihre Umgehung ist ebenfalls untersagt."
@@ -929,7 +934,7 @@
     },
     "models": {
       "q": "Welches Modell ist das richtige für mich?",
-      "a": "Am einfachsten: Auf der Modell-Seite den Button „Modell für mein Gerät empfehlen“ nutzen — er wählt automatisch passend zu deinem Browser und Gerät. Wenn du selbst stöbern willst: LFM 2.5 1.6B ist der Allrounder, Qwen 3.5 2B das stärkste Modell, LFM 2.5 350M das schnellste für ältere Geräte."
+      "a": "Am einfachsten: Auf der Modell-Seite den Button „Modell für mein Gerät empfehlen“ nutzen - er wählt automatisch passend zu deinem Browser und Gerät. Wenn du selbst stöbern willst: LFM 2.5 1.6B ist der Allrounder, Qwen 3.5 2B das stärkste Modell, LFM 2.5 350M das schnellste für ältere Geräte. Original-Quellen aller Modelle: huggingface.co/LiquidAI (LFM 2.5), huggingface.co/mlc-ai (Qwen), huggingface.co/google (Gemma) - alle auch direkt im GitHub-README unter github.com/5loxq/kikobold verlinkt."
     },
     "browsers": {
       "q": "Welcher Browser ist am besten geeignet?",
@@ -960,6 +965,8 @@
     "title": "Changelog",
     "subtitle": "Alle nennenswerten Änderungen an KI Kobold – neueste zuerst. Du nutzt Version v{{version}}.",
     "currentBadge": "aktuelle Version",
-    "backToChat": "Zurück zum Chat"
+    "backToChat": "Zurück zum Chat",
+    "olderVersionsPrefix": "Ältere Versionen (ab v2.0.0) stehen im vollständigen",
+    "olderVersionsLink": "CHANGELOG auf GitHub"
   }
 }

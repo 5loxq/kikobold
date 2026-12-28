@@ -211,7 +211,7 @@
     "modelsCount": "{{count}} models ({{size}})",
     "storageUsage": "Storage used: {{used}} of {{total}}",
     "backupTitle": "Create & restore a backup",
-    "backupText": "The backup contains all chats, the memory and the library as one JSON file - perfect for safekeeping or moving to another device. On import, chats with the same ID are overwritten; memory and library are merged in.",
+    "backupText": "The backup contains all chats, the memory and the library as one JSON file - perfect for safekeeping or moving to another device. On import, chats with an existing ID automatically get a fresh ID; memory and library are merged in.",
     "exportAll": "Export everything",
     "importBackup": "Import backup",
     "importSuccess": "Backup successfully restored!",
@@ -261,6 +261,12 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4346": {
+      "item1": "Imprint & privacy policy updated: open-source status (github.com/5loxq/kikobold, MIT) now stated correctly, all model providers and licenses named, new section on browser speech recognition (does not run locally) added to the privacy policy.",
+      "item2": "Help page brought up to date: current model names (Gemma 4, Qwen 3.5), image understanding of the multimodal models, correct description of the history context (character budget) and of the import (fresh IDs instead of overwriting).",
+      "item3": "Roadmap cleaned up: already shipped features (chat summary, Markdown export, memory, sharing) removed - they now only appear in the changelog, which also links to the full history on GitHub.",
+      "item4": "Repo hygiene: the daily E2E run of the website tests re-enabled, deploy script without hard-coded server details, README model table synced with the app, security.txt extended to 2028."
+    },
     "title": "What's new",
     "subtitle": "A few things have changed since your last visit:",
     "closeButton": "Got it!",
@@ -495,11 +501,11 @@
     "modelsCannotTitle": "What the models cannot do",
     "modelsCannot1": "No internet access: no current news, stock prices or weather data",
     "modelsCannot2": "Limited knowledge - small models make mistakes and sometimes invent facts. Always verify important information!",
-    "modelsCannot3": "No image or file analysis - the AI only understands text",
+    "modelsCannot3": "Only the multimodal models understand images (LFM 2.5 1.6B, Gemma 4 E2B) - the other models are text-only",
     "modelsCannot4": "No memory beyond the chat - the AI does not remember anything on its own. The 'Memory' feature helps (see below)",
-    "modelsHint": "LFM 2.5 runs in every browser (including Firefox) but is noticeably slower there. Gemma 2 and Qwen 2 need Chrome or Edge and are very fast there.",
+    "modelsHint": "LFM 2.5 and Gemma 4 E2B run in every browser (including Firefox), but slower there via WASM. Qwen 3.5 and Qwen 3 require Chrome or Edge (WebGPU) and are very fast there.",
     "contextTitle": "How the AI Understands Your Chat",
-    "contextText": "With every message, the AI receives the last 10 messages of the current chat as history - older messages are not included. In very long chats the AI 'forgets' the beginning. Start a new chat for a fresh start. Imported chats are treated the same way: there too, the AI knows the last 10 messages.",
+    "contextText": "With every message, the AI receives the most recent messages of the current chat as history - as many as fit into a character budget of roughly 12,000 characters (system prompt, memory and the new message are always deducted from the budget first). The oldest messages are dropped first - in very long chats the AI 'forgets' the beginning. Start a new chat for a fresh start. Imported chats are treated the same way.",
     "profilesTitle": "Profiles",
     "profilesDescription": "Profiles control how the AI behaves: the system prompt defines its personality (for example 'Answer briefly and precisely'), the temperature determines how creative or factual the answers are. You can switch the active profile at the top of the chat; it applies to all messages you send afterwards.",
     "memoryTitle": "Memory - What the AI Knows About You",
@@ -511,9 +517,9 @@
     "importExportList2": "'Share' copies the current chat as readable text to your clipboard",
     "importExportList3": "Menu → Data: create a complete backup of all chats, the memory and the library",
     "importExportList4": "Menu → Data: import a backup (on another device or browser as well) or delete all data",
-    "importExportHint": "On import, chats with the same ID are overwritten - no duplicates are created. Export files contain your memory and your library and restore both on import. Important: everything lives in your browser's database - clearing browser data deletes it all. Export a backup regularly (menu → Data) if your chats matter to you.",
+    "importExportHint": "On import, chats whose ID already exists automatically get a fresh ID - your existing chats stay untouched and nothing is lost. Export files contain your memory and your library and restore both on import. Important: everything lives in your browser's database - clearing browser data deletes it all. Export a backup regularly (menu → Data) if your chats matter to you.",
     "attachmentsTitle": "Attachments & Library",
-    "attachmentsIntro": "You can give files to the AI - but only what it can actually process. The AI understands text only.",
+    "attachmentsIntro": "You can give files to the AI - text is understood by every model, images only by the multimodal models (LFM 2.5 1.6B, Gemma 4 E2B).",
     "attachCanTitle": "What works",
     "attachCan1": "Text files as attachments: .txt, .md, .csv, .json, code files (.py, .js, .ts, ...) and more - up to 512 KB per file, at most 3 per message (via the paperclip 📎)",
     "attachCan2": "Images (PNG, JPG, WebP, GIF up to 4 MB) - but only with a multimodal model like LFM 2.5 that understands images",
@@ -555,7 +561,7 @@
   },
   "roadmap": {
     "title": "Roadmap",
-    "intro": "Here you can see which improvements and features are planned for KI Kobold. The list shows the direction we want to take - for trying things out, having your say and looking forward.",
+    "intro": "Here you can see which improvements and features are still planned for KI Kobold. The list shows the direction we want to take - for trying things out, having your say and looking forward. Features that shipped disappear from here and move into the changelog.",
     "noTimeline": "Important: This roadmap has no chronological order. There are no dates, no sequence and no promises - these are ideas we want to work on. Some may arrive soon, some later, and the list can change at any time.",
     "imagesTitle": "Image studio",
     "images1": "Image-to-image: use your own photo as a template.",
@@ -566,18 +572,14 @@
     "chat1": "Assistant roles: translator, editor & your own characters.",
     "chat2": "Compare answers from two models side by side.",
     "chat3": "Global search across all chats.",
-    "chat4": "Persistent memory for important info.",
     "docsTitle": "Documents & knowledge",
     "docs1": "Load a PDF or text file and ask questions about it - locally.",
-    "docs2": "Summarize long chats at the push of a button.",
-    "docs3": "Export chats as Markdown files.",
     "privacyTitle": "Privacy & control",
     "privacy1": "App lock with PIN or fingerprint.",
     "privacy2": "Incognito chat without traces.",
     "privacy3": "Delete chats automatically after X days.",
     "extTitle": "Extensibility",
     "ext1": "Bring your own GGUF models.",
-    "ext2": "Share chats as files.",
     "closeRoadmap": "Back to Chat"
   },
   "wiki": {
@@ -744,7 +746,7 @@
       "s2": "Understands images (vision) via the bundled mmproj file",
       "s3": "Very good quality for its size (2B effective parameters)",
       "s4": "Official Google QAT model (Apache-2.0 license)",
-      "w1": "Huge download: 3.3 GB plus ~1 GB vision file",
+      "w1": "Huge download: 3.1 GB plus ~1 GB vision file",
       "w2": "Runs on the processor (WASM) - noticeably slower than WebGPU models",
       "w3": "Needs a lot of RAM - not recommended on mobile or weak machines",
       "w4": "Not used as an automatic fallback for other models",
@@ -831,7 +833,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "subtitle": "Last updated: October 2026",
+    "subtitle": "Last updated: December 2026",
     "controllerTitle": "Controller",
     "controllerText": "The controller for data processing on this website is Roman Thiel, operator of kikobold.net (see address below).",
     "localTitle": "How KI Kobold works - everything stays on your device",
@@ -851,7 +853,10 @@
     "rightsText2": "You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). Please direct privacy requests to the email address below.",
     "addressTitle": "Address",
     "contactEmailLabel": "Email for privacy requests",
-    "backToChat": "Back to chat"
+    "backToChat": "Back to chat",
+    "modelsText3": "The chat models come from LiquidAI (LFM 2.5), Alibaba/Qwen and Google (Gemma); the image model LCM DreamShaper v7 is subject to the CreativeML Open RAIL-M license. All models are served unmodified - sources and licenses are listed in the GitHub repository (github.com/5loxq/kikobold).",
+    "speechTitle": "Voice input (dictation)",
+    "speechText": "The optional voice input uses your browser's speech recognition (Web Speech API) - and that does not run locally: Chrome sends the audio to Google servers, Edge to Microsoft servers, Safari uses Apple's dictation infrastructure (partly on-device, partly via Apple servers). The connection goes directly from your browser to the vendor: kikobold.net has no server that sees, stores or forwards your audio. That is why a privacy notice appears before first use, which you have to confirm. All other functions (chat models, image generation, storage) run fully locally on your device; Firefox does not support voice input at all. The legal basis for sending the audio to your browser's vendor is your consent (Art. 6 (1) (a) GDPR), which you may decline at any time in the notice."
   },
   "imprint": {
     "title": "Imprint",
@@ -865,7 +870,7 @@
     "linksTitle": "Liability for links",
     "linksText": "This website contains links to external third-party websites (e.g. model providers such as HuggingFace). We have no influence on their content and therefore cannot guarantee it. No legal violations were apparent at the time of linking.",
     "copyrightTitle": "Copyright",
-    "copyrightText": "The app is currently not published publicly on Git - the source code is kept in a private repository. Publication under the MIT license is planned. The integrated AI models are subject to the licenses of their respective providers (LiquidAI, Qwen/Alibaba) and are served unmodified from public sources.",
+    "copyrightText": "The app is open source: the complete source code is publicly available at github.com/5loxq/kikobold (MIT license) - you can inspect, verify and run it yourself. The integrated AI models are subject to the licenses of their respective providers (LiquidAI, Qwen/Alibaba, Google) and are served unmodified from public sources; the image model LCM DreamShaper v7 is subject to the CreativeML Open RAIL-M license.",
     "backToChat": "Back to chat",
     "usageTitle": "Terms of use / Prohibited content",
     "usageText": "The AI features of this website - in particular the local image generation - may only be used for lawful purposes. Pornographic content, sexually explicit content and any content related to children or minors (including virtual or AI-generated child sexual abuse material, § 184b StGB, German law) is prohibited. Technical safeguards (automatic prompt and image screening) are in place to prevent the creation of such content; circumventing them is prohibited as well."
@@ -929,7 +934,7 @@
     },
     "models": {
       "q": "Which model is right for me?",
-      "a": "Easiest way: use the “Recommend a model for my device” button on the models page — it picks automatically based on your browser and device. If you prefer browsing yourself: LFM 2.5 1.6B is the all-rounder, Qwen 3.5 2B the strongest model, LFM 2.5 350M the fastest for older devices."
+      "a": "Easiest: use the \"Recommend a model for my device\" button on the models page - it picks automatically based on your browser and device. If you want to browse yourself: LFM 2.5 1.6B is the all-rounder, Qwen 3.5 2B the strongest model, LFM 2.5 350M the fastest for older devices. Original sources of all models: huggingface.co/LiquidAI (LFM 2.5), huggingface.co/mlc-ai (Qwen), huggingface.co/google (Gemma) - all also linked directly in the GitHub README at github.com/5loxq/kikobold."
     },
     "browsers": {
       "q": "Which browser works best?",
@@ -960,6 +965,8 @@
     "title": "Changelog",
     "subtitle": "All notable changes to KI Kobold, newest first. You are using version v{{version}}.",
     "currentBadge": "current version",
-    "backToChat": "Back to chat"
+    "backToChat": "Back to chat",
+    "olderVersionsPrefix": "Older versions (from v2.0.0) are listed in the full",
+    "olderVersionsLink": "changelog on GitHub"
   }
 }
