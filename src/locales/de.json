@@ -261,6 +261,9 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4348": {
+      "item1": "Self-Hosting komplett: Auch die WebLLM-Engine-Bibliotheken der Qwen-Modelle laden jetzt vom eigenen Webspace - Modell-Downloads verlassen Deutschland damit nicht mehr (außer im Fallback-Fehlerfall)."
+    },
     "v4347": {
       "item1": "Self-Hosting: Die Qwen-Modelle laden jetzt vom eigenen (deutschen) Webspace statt über den HuggingFace-Fallback - Downloads wie in der Datenschutzerklärung beschrieben."
     },

@@ -96,6 +96,11 @@ Struktur auf dem Webspace:
   mappt die `.htaccess` `/models/<repo>/resolve/main/<Datei>` intern auf
   `/models/<repo>/<Datei>` um. Ohne diese Regel laden die Qwen-Modelle
   über den HuggingFace-Fallback statt vom eigenen Webspace.
+- **Engine-Bibliotheken:** WebLLM lädt pro MLC-Modell eine `model_lib`
+  (~6 MB WASM). Beim Selbsthosting überschreibt die App die GitHub-URL
+  durch `/models/webllm-libs/<Datei>` auf dem eigenen Webspace. Nach einem
+  `@mlc-ai/web-llm`-Upgrade (neuer Bibliotheksname, z. B. v0_2_85) die neue
+  Datei dorthin spiegeln - bis dahin greift automatisch der GitHub-Fallback.
 - Fehlt eine Datei, greift automatisch der HuggingFace-Fallback.
 - Die `.htaccess` setzt die nötigen Header: Range-Requests, COOP/COEP für
   Multi-Threading, korrekter WASM-MIME-Type, SPA-Fallback; `sw.js` wird mit

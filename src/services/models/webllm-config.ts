@@ -23,9 +23,21 @@ export const getCustomAppConfig = async (useSelfHosted = true): Promise<AppConfi
     }
     const config = getModelConfig(record.model_id);
     if (config?.selfHostedPath) {
+      // WebLLM models also carry a model_lib (the per-model WASM engine
+      // chunk, ~6 MB) that web-llm fetches from raw.githubusercontent.com.
+      // We mirror those files on our own webspace under /models/webllm-libs/
+      // (exact file name from the record, so the lib always matches the
+      // installed web-llm version). If our copy is missing (e.g. after a
+      // web-llm upgrade renamed the lib), the engine load fails and the
+      // loadModel catch in useEnhancedInference retries with the ORIGINAL
+      // GitHub URLs via getCustomAppConfig(false) - self-healing fallback.
+      const modelLibName = record.model_lib ? record.model_lib.split('/').pop() : undefined;
       return {
         ...record,
         model: new URL(config.selfHostedPath, window.location.origin).href,
+        ...(config.engine === 'webllm' && modelLibName
+          ? { model_lib: new URL(`/models/webllm-libs/${encodeURIComponent(modelLibName)}`, window.location.origin).href }
+          : {}),
       };
     }
     return record;
