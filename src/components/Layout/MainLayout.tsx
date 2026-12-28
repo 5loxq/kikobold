@@ -900,7 +900,7 @@ export const MainLayout: FC = () => {
               filling (and scrolling in) the remaining space. */}
           <div className="fixed top-0 left-0 h-screen supports-[height:100dvh]:h-dvh w-72 bg-zinc-950 shadow-2xl z-50 animate-slide-in flex flex-col">
             <div className="flex-shrink-0 flex items-center justify-between px-4 py-4 border-b border-zinc-800">
-              <h1 className="text-lg font-semibold text-white">KI Kobold</h1>
+              <span className="text-lg font-semibold text-white">KI Kobold</span>
               <button
                 onClick={() => setShowMobileSidebar(false)}
                 className="text-zinc-400 p-2 hover:bg-zinc-800 hover:text-white rounded-lg transition-colors"
@@ -961,7 +961,7 @@ export const MainLayout: FC = () => {
           >
             ☰
           </button>
-          <h1 className="font-semibold flex-1">{t('sidebar.title')}</h1>
+          <span className="font-semibold flex-1">{t('sidebar.title')}</span>
         </div>
 
         {/* Offline banner: downloads need the internet, loaded models keep working */}
@@ -996,11 +996,11 @@ export const MainLayout: FC = () => {
                       change to screen readers; the percentage below stays
                       outside so it does not fire on every progress tick */}
                   <div role="status">
-                    <h3 className="font-semibold text-zinc-800 dark:text-zinc-100">
+                    <h2 className="font-semibold text-zinc-800 dark:text-zinc-100">
                     {modelLoadPhase === 'preparing'
                       ? t('chat.preparingModel')
                       : t('chat.downloadingModel')}
-                  </h3>
+                  </h2>
                   <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
                     {getModelInfo(pendingModelId ?? activeModel?.id ?? '')?.name
                       ?? activeModel?.name
@@ -1124,13 +1124,14 @@ export const MainLayout: FC = () => {
             textScale={settings.textScale}
             onTextScaleChange={(scale) => handleSettingsChange({ ...settings, textScale: scale })}
             speechRate={settings.speechRate}
+            messageShortcutsEnabled={settings.messageShortcuts}
             paletteOpen={isPaletteOpen}
             searchJump={searchJump}
           />
         )}
 
         {activeTab === 'profiles' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
           <ProfileManager
             profiles={profiles}
             activeProfile={activeProfile}
@@ -1145,7 +1146,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'memory' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <MemoryManager
               memories={memories}
               onAddMemory={addMemory}
@@ -1157,7 +1158,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'library' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <LibraryManager
               files={libraryFiles}
               onAddFile={addLibraryFile}
@@ -1167,7 +1168,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'data' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <DataManager
               chats={chats}
               memories={memories}
@@ -1181,7 +1182,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'settings' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <SettingsPage
               settings={settings}
               onChange={handleSettingsChange}
@@ -1193,7 +1194,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'help' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <HelpPage
               onNavigateBack={() => setActiveTab('chat')}
               onRestartTour={handleRestartTour}
@@ -1203,7 +1204,7 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'models' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <ModelsPage
               onNavigateBack={() => setActiveTab('chat')}
               onSelectModel={(modelId) => selectModel(modelId)}
@@ -1212,49 +1213,49 @@ export const MainLayout: FC = () => {
         )}
 
         {activeTab === 'images' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <ImageStudio onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'changelog' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <ChangelogPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'roadmap' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <RoadmapPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'wiki' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <WikiPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'contact' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <ContactPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'faq' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <FaqPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'privacy' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <PrivacyPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}
 
         {activeTab === 'imprint' && (
-          <Suspense fallback={<div className='flex-1 p-8 text-gray-400'>{t('common.loading')}</div>}>
+          <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <ImprintPage onNavigateBack={() => setActiveTab('chat')} />
           </Suspense>
         )}

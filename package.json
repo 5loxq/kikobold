@@ -1,7 +1,7 @@
 {
   "name": "webgpu-local-llm",
   "private": true,
-  "version": "4.3.52",
+  "version": "4.3.53",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -55,7 +55,7 @@
     "vitest": "^5.0.3"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.22.2"
   },
   "author": "5loxq",
   "license": "MIT",

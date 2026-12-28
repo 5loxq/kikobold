@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.53] - 2026-12-28
+
+### Sicherheits- und Barrierefreiheits-Audit
+- **Barrierefreiheit (axe-core, 19 Ansichten hell + dunkel):** 0 Verstöße nach dem Fix-Durchgang. Behoben: verschachtelte interaktive Elemente in den Profilkarten (`<div role="button">` mit Edit/Löschen-Buttons darin → ein echter Button für die Auswahl, WCAG 4.1.2), fehlende Beschriftung der Aufgabenlisten-Checkboxen in Markdown-Antworten, das nicht beschriftete Versions-/Changelog-Element im Seitenmenü (sichtbarer Text „v4.3.53" jetzt Teil des zugänglichen Namens, WCAG 2.5.3), Kontraste unter 4.5:1 im dunklen Seitenmenü (Verlauf, Ordnerzähler, leere Ordner, Platzhalter) und in der Bild-Werkstatt sowie die Durchsichtigkeits-Fallbacks der Seiten.
+- **Überschriften-Struktur:** jede Ansicht hat genau eine `<h1>` (Seiten- oder Chat-Titel), der Marken-Text im Seitenmenü ist kein Heading mehr, Überschriften in Modell-Antworten beginnen bei `<h2>` statt ein zweites `<h1>` zu erzeugen; Abschnitte auf Einstellungen/Daten/Gedächtnis/Bibliothek/Profile und die geführte Tour eine Ebene nach oben gezogen.
+- **Landmarks:** das Seitenmenü ist jetzt ein `<aside aria-label="Seitenleiste">` (Marke, Verlauf-Liste und Sprachwahl lagen außerhalb jeder Landmark).
+- **Tastenkürzel abschaltbar (WCAG 2.1.4):** neuer Schalter „Tastenkürzel für Nachrichten (J/K/C/?)" unter Einstellungen → Barrierefreiheit (Standard: an). Aus = nur noch Tab/Enter/Esc.
+- **Dialog:** Bild-Vorschau im Chat trägt `aria-modal="true"` (Fokus-Falle war schon da).
+- **Markdown-Renderer:** KaTeX mit explizitem `trust: false` (vorher nur implizit über den Default), Texte („Bild wird geladen…", „Externes Bild blockiert", „Kein Inhalt", „Kopieren/Kopiert!") zweisprachig über i18n statt fest auf Deutsch.
+- **Regression-Schutz (Idee 110):** `npm run audit:a11y` prüft jetzt alle 19 Ansichten in Hell und Dunkel (playwright-core statt fester Mac-Chrome-Pfad) und läuft als eigener CI-Job „Accessibility (axe-core)"; `npm test` läuft in der CI mit.
+- **Sicherheit:** GitHub-Workflows mit `permissions: contents: read` (CI, E2E), CI-Matrix auf Node 22/24 und `engines` auf `>=22.22.2` gehoben (Node 20 ist EOL; vitest 5 und jsdom 30 verlangen ohnehin ≥22.22 — der Unit-Test-Lauf wäre auf Node 20 nie gelaufen), Abhängigkeiten aktualisiert (Vite 8.4.6 behebt die kritische vite-Advisory, typescript-eslint 8.79, `npm audit fix` für transitives): npm audit von 19 auf 4 Funde reduziert — die restlichen 3 hohen liegen in der Node-seitigen Bild-Kette (`sharp` über `@xenova/transformers`/`@aislamov/diffusers.js`, wird nicht in den Browser gebündelt, kein Fix verfügbar), 1 moderater in `i18next` (deepExtend-Härtung erst in v27, hier nicht angreifbar, da nur gebündelte Sprachdateien geladen werden).
+- **Nicht geändert (dokumentiert):** CSP `script-src 'unsafe-eval'` bleibt — `onnxruntime-web64` ruft `eval()` direkt auf (Build-Warnung), ohne wäre die Bild-Erzeugung kaputt; `'wasm-unsafe-eval'` greift dort nicht.
+
 ## [4.3.52] - 2026-12-28
 
 ### Neu („Wissen“ — 88 + 85a, Vorstufe zum großen RAG)

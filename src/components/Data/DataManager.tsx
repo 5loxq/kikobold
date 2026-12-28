@@ -85,9 +85,9 @@ export const DataManager: React.FC<DataManagerProps> = ({
   return (
     <div className="flex-1 overflow-auto">
       <div className="p-4 sm:p-8 max-w-3xl mx-auto" data-tour="data-page">
-        <h2 className="text-2xl font-bold mb-2 text-zinc-800 dark:text-zinc-100">
+        <h1 className="text-2xl font-bold mb-2 text-zinc-800 dark:text-zinc-100">
           💾 {t('data.title')}
-        </h2>
+        </h1>
         <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
           {t('data.introText')}
         </p>
@@ -117,9 +117,9 @@ export const DataManager: React.FC<DataManagerProps> = ({
 
         {/* Backup */}
         <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800 mb-4">
-          <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+          <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
             {t('data.backupTitle')}
-          </h3>
+          </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
             {t('data.backupText')}
           </p>
@@ -165,9 +165,9 @@ export const DataManager: React.FC<DataManagerProps> = ({
 
         {/* Browser cache cleanup */}
         <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800 mb-4">
-          <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+          <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
             🧹 {t('data.clearCacheTitle')}
-          </h3>
+          </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
             {t('data.clearCacheText')}
           </p>
@@ -200,9 +200,9 @@ export const DataManager: React.FC<DataManagerProps> = ({
 
         {/* Danger zone */}
         <section className="rounded-2xl p-6 shadow-sm border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20">
-          <h3 className="font-bold text-lg mb-2 text-red-700 dark:text-red-400">
+          <h2 className="font-bold text-lg mb-2 text-red-700 dark:text-red-400">
             {t('data.dangerTitle')}
-          </h3>
+          </h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
             {t('data.dangerText')}
           </p>

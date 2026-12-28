@@ -58,6 +58,9 @@ interface ChatWindowProps {
   /** Current text size level - controlled by the quick control in the header */
   textScale?: TextScale;
   onTextScaleChange?: (scale: TextScale) => void;
+  /** Single-key shortcuts (J/K/C/?) enabled - off = only Tab/Enter/Esc
+   *  (WCAG 2.1.4 character key shortcuts toggle in the settings) */
+  messageShortcutsEnabled?: boolean;
   /** Speech rate for the per-message read-aloud button (0.5 - 1.5) */
   speechRate?: number;
   /** v4.3.50: the command palette is currently open - while it is up,
@@ -135,6 +138,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   textScale = 'standard',
   onTextScaleChange,
   speechRate = 1,
+  messageShortcutsEnabled = true,
   paletteOpen = false,
   searchJump = null,
 }) => {
@@ -284,7 +288,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   // focus (and closes the text size popover). Ignored while typing.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (showShortcuts || paletteOpen) {
+      if (showShortcuts || paletteOpen || !messageShortcutsEnabled) {
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -335,7 +339,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return (): void => window.removeEventListener('keydown', onKeyDown);
-  }, [showShortcuts, paletteOpen, focusedMessageIndex, visibleMessages, t]);
+  }, [showShortcuts, paletteOpen, messageShortcutsEnabled, focusedMessageIndex, visibleMessages, t]);
 
   // Keep the keyboard-focused message in view
   useEffect(() => {
@@ -547,7 +551,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-zinc-800 dark:text-zinc-100 truncate">{chat.title}</h2>
+                <h1 className="text-xl font-bold text-zinc-800 dark:text-zinc-100 truncate">{chat.title}</h1>
                 <button
                   onClick={() => {
                     setEditedTitle(chat.title);

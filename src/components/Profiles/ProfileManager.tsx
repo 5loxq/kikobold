@@ -65,7 +65,7 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({
     <div className="flex-1 overflow-auto">
       <div className="p-4 sm:p-8 max-w-4xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <h2 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">{t('sidebar.profiles')}</h2>
+          <h1 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">{t('sidebar.profiles')}</h1>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={handleExport}
@@ -119,45 +119,52 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {profiles.map((profile) => (
+          {profiles.map((profile) => {
+            const isActive = activeProfile?.id === profile.id;
+            return (
             <div
               key={profile.id}
-              role="button"
-              tabIndex={0}
-              aria-pressed={activeProfile?.id === profile.id}
-              className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
-                activeProfile?.id === profile.id
+              className={`border-2 rounded-lg p-4 transition-all ${
+                isActive
                   ? 'border-blue-600 bg-indigo-50 dark:bg-indigo-950/40'
                   : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
               }`}
-              onClick={() => onSelectProfile(profile)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectProfile(profile);
-                }
-              }}
             >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1">
-                  <h3 className="font-bold text-zinc-800 dark:text-zinc-100">{profile.name}</h3>
-                  {activeProfile?.id === profile.id && (
-                    <span className="text-xs text-green-600 dark:text-green-400 font-medium">{t('profiles.active')}</span>
+              <div className="flex items-start justify-between gap-2 mb-3">
+                {/* The selectable area is ONE real <button>. Before it was
+                    <div role="button"> wrapping the edit/delete buttons -
+                    nested interactive controls (axe nested-interactive,
+                    WCAG 4.1.2). */}
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onSelectProfile(profile)}
+                  className="flex-1 min-w-0 text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <span className="block font-bold text-zinc-800 dark:text-zinc-100">{profile.name}</span>
+                  {isActive && (
+                    <span className="block text-xs text-green-700 dark:text-green-400 font-medium">{t('profiles.active')}</span>
                   )}
-                </div>
-                <div className="flex gap-2">
+                  <span className="block text-sm text-zinc-600 dark:text-zinc-400 mt-2 mb-2 line-clamp-2">
+                    {profile.systemPrompt}
+                  </span>
+                  <span className="block space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    <span className="block">Temperature: {profile.temperature.toFixed(1)}</span>
+                    <span className="block">Top-P: {profile.topP.toFixed(2)}</span>
+                    <span className="block">Max Tokens: {profile.maxTokens}</span>
+                  </span>
+                </button>
+                <div className="flex gap-2 shrink-0">
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditingProfile(profile);
-                    }}
+                    type="button"
+                    onClick={() => setEditingProfile(profile)}
                     className="px-2 py-1 text-xs bg-blue-100 text-indigo-700 dark:text-indigo-300 rounded hover:bg-blue-200 transition-colors"
                   >
                     {t('profiles.edit')}
                   </button>
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    type="button"
+                    onClick={() => {
                       if (window.confirm(t('profiles.deleteConfirm'))) {
                         onDeleteProfile(profile.id);
                       }
@@ -168,18 +175,9 @@ export const ProfileManager: React.FC<ProfileManagerProps> = ({
                   </button>
                 </div>
               </div>
-
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-3 line-clamp-2">
-                {profile.systemPrompt}
-              </p>
-
-              <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
-                <p>Temperature: {profile.temperature.toFixed(1)}</p>
-                <p>Top-P: {profile.topP.toFixed(2)}</p>
-                <p>Max Tokens: {profile.maxTokens}</p>
-              </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

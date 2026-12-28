@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+# Least privilege: the workflow only reads the repository. Without this block
+# the GITHUB_TOKEN gets the repository default (which can be read/write for
+# older repositories).
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build and Test
@@ -13,7 +19,7 @@ jobs:
     
     strategy:
       matrix:
-        node-version: [20.x, 22.x]
+        node-version: [22.x, 24.x]
     
     steps:
       - name: Checkout repository
@@ -36,6 +42,9 @@ jobs:
       - name: Lint code
         run: npm run lint
       
+      - name: Run unit tests
+        run: npm test
+
       - name: Build application
         run: npm run build
       
@@ -50,6 +59,32 @@ jobs:
         run: npm outdated
         continue-on-error: true
 
+  a11y:
+    name: Accessibility (axe-core)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright-core install chromium-headless-shell
+
+      - name: Build application
+        run: npm run build
+
+      - name: Run accessibility audit (axe-core, 19 views light+dark)
+        run: npm run audit:a11y
+
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
@@ -62,7 +97,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
           cache: 'npm'
       
       - name: Install dependencies
@@ -89,7 +124,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 22.x
           cache: 'npm'
       
       - name: Install dependencies

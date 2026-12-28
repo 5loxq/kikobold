@@ -159,7 +159,12 @@
     "summaryAssistant": "Assistent",
     "exportMarkdown": "Chat als Markdown-Datei herunterladen",
     "exportMarkdownShort": "Markdown",
-    "voicePrivacyWarning": "Hinweis zur Privatsphäre: Die Spracheingabe nutzt die Spracherkennung deines Browsers. Dabei werden Audiodaten zur Erkennung an Server des Browser-Herstellers (z. B. Google) gesendet – die Erkennung läuft nicht lokal auf deinem Gerät. Alle anderen Funktionen dieser App bleiben vollständig lokal. Spracheingabe trotzdem verwenden?"
+    "voicePrivacyWarning": "Hinweis zur Privatsphäre: Die Spracheingabe nutzt die Spracherkennung deines Browsers. Dabei werden Audiodaten zur Erkennung an Server des Browser-Herstellers (z. B. Google) gesendet – die Erkennung läuft nicht lokal auf deinem Gerät. Alle anderen Funktionen dieser App bleiben vollständig lokal. Spracheingabe trotzdem verwenden?",
+    "loadingImage": "Bild wird geladen...",
+    "externalImageBlocked": "Externes Bild blockiert",
+    "noContent": "Kein Inhalt",
+    "copy": "Kopieren",
+    "copyCode": "Code kopieren"
   },
   "tab": {
     "generating": "KI denkt nach…",
@@ -428,6 +433,11 @@
       "item2": "Sicherheit: Link- und Bild-URLs mit Backslash (z. B. /\\evil.example) werden jetzt blockiert – Browser hätten sie sonst als fremde Adresse aufgelöst.",
       "item3": "Behoben: Beim Backup-Import konnten vorhandene Chats überschrieben werden und einzelne kaputte Einträge brachen den ganzen Import ab; das Löschen des letzten Profils wirkt jetzt dauerhaft.",
       "item4": "Behoben: Nachrichten konnten bei schnellem Doppelklick verloren gehen, Wake-Lock-/Abort-Races (Bildschirm an, Generierung nicht stoppbar), Download-Abbrüche beim Export in Firefox und die GB-Anzeige beim Modell-Download."
+    },
+    "v4353": {
+      "item1": "Barrierefreiheit & Sicherheit: Screenshot-Review mit axe-core über alle 19 Ansichten (hell und dunkel) — 0 Verstöße. Fokus-Reihenfolge, Skip-Link, Dialog-Fallen und Kontraste nachgemessen; Kontraste im Seitenmenü und in der Bild-Werkstatt angehoben, Profilkarten ohne verschachtelte Buttons, jede Seite mit genau einer Hauptüberschrift.",
+      "item2": "Tastenkürzel abschaltbar: J/K/C/? lassen sich in den Einstellungen unter Barrierefreiheit ausschalten (WCAG 2.1.4).",
+      "item3": "Sicherheit: axe-core-Prüfung läuft jetzt in der CI mit (19 Ansichten, hell+dunkel), Unit-Tests ebenfalls; GitHub-Workflows mit Minimalrechten, Abhängigkeiten aktualisiert (Vite 8.4.6, typescript-eslint 8.79 — verbleibende Audit-Funde nur in der Node-Bildkette ohne Browserbezug)."
     }
   },
   "memory": {
@@ -835,6 +845,8 @@
     "readableTextHint": "Mehr Zeilenabstand und leichter Zeichenabstand in Nachrichten und Eingabefeld.",
     "reduceMotion": "Animationen reduzieren",
     "reduceMotionHint": "Blendet Bewegungen und Übergänge aus - unabhängig von der Systemeinstellung.",
+    "messageShortcuts": "Tastenkürzel für Nachrichten (J/K/C/?)",
+    "messageShortcutsHint": "Einzelne Buchstaben springen zwischen Nachrichten und kopieren sie (WCAG 2.1.4: abschaltbar, wenn du lieber nur mit Tab arbeitest).",
     "readableFont": "Lesbare Schrift (Atkinson Hyperlegible)",
     "readableFontHint": "Schriftart, die speziell für Sehbeeinträchtigte gestaltet wurde - schwer verwechselbare Buchstabenformen.",
     "highContrast": "Hoher Kontrast",
@@ -861,6 +873,7 @@
     "banner": "Du bist offline - bereits heruntergeladene Modelle und Chats funktionieren weiter, Downloads brauchen eine Verbindung."
   },
   "a11y": {
+    "sidebarLandmark": "Seitenleiste",
     "skipToContent": "Zum Chat springen",
     "generatingStarted": "Die Antwort wird generiert.",
     "responseReady": "Die Antwort ist fertig.",
@@ -870,7 +883,9 @@
     "shortcutNewerMessage": "J: zur nächsten Nachricht springen",
     "shortcutCopy": "C: fokussierte Nachricht kopieren",
     "shortcutDialog": "?: diese Übersicht öffnen",
-    "shortcutClearFocus": "Esc: Nachrichten-Fokus aufheben"
+    "shortcutClearFocus": "Esc: Nachrichten-Fokus aufheben",
+    "taskDone": "Erledigt",
+    "taskOpen": "Offen"
   },
   "palette": {
     "title": "Befehlspalette",

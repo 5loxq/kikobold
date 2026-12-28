@@ -914,6 +914,7 @@ export const InputBox: React.FC<InputBoxProps> = ({
           ref={previewTrapRef}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
+          aria-modal="true"
           aria-label={t('chat.imagePreview')}
         >
           {/* Backdrop as a real button: keyboard and screen reader users get
