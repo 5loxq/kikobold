@@ -128,9 +128,19 @@ export const saveMemory = async (entry: MemoryEntry): Promise<void> => {
   // by React (auto-escaped). The light sanitizer strips HTML tags so no
   // markup is stored, but keeps normal sentences intact - the full
   // sanitizeInput() would mangle everyday text (e.g. "data:", "on x =").
+  // Keyword scope (v4.3.52, ideas 85a/88): keywords are plain trigger words
+  // for the injection sluice. They get the same light tag-strip as the
+  // content itself, trimmed, capped (8 keywords, 40 chars each) and
+  // de-duplicated; entries without keywords store an empty list.
+  const entryKeywords = Array.isArray(entry.keywords)
+    ? [...new Set(entry.keywords.map((keyword) => sanitizeInputLight(String(keyword).trim()).slice(0, 40)))]
+        .filter((keyword) => keyword.length > 0)
+        .slice(0, 8)
+    : [];
   const sanitized: MemoryEntry = {
     ...entry,
     content: sanitizeInputLight(entry.content.trim()).slice(0, MEMORY_ENTRY_MAX_CHARS),
+    keywords: entryKeywords,
   };
   if (sanitized.content.length === 0) {
     throw new Error('Memory content is empty');
@@ -227,9 +237,30 @@ export const totalMemoryChars = (entries: MemoryEntry[]): number =>
 export const buildMemoryPromptBlock = (
   entries: MemoryEntry[],
   header: string,
-  fieldLabels: Record<string, string> = {}
+  fieldLabels: Record<string, string> = {},
+  promptText: string | null = null
 ): string | null => {
-  const usable = entries.filter((entry) => entry.content.trim().length > 0);
+  // Keyword entries (v4.3.52, ideas 85a/88) act as a sluice: they only
+  // become part of the memory block when one of their keywords appears in
+  // the actual request (case-insensitive substring - German compounds
+  // like "Backblech" keep matching "Backen"). Everything else stays
+  // always-on, exactly like before the scope existed.
+  const usable = entries.filter((entry) => {
+    if (entry.content.trim().length === 0) {
+      return false;
+    }
+    if (entry.mode !== 'keyword') {
+      return true;
+    }
+    if (!promptText) {
+      return false;
+    }
+    const haystack = promptText.toLowerCase();
+    return (entry.keywords ?? []).some((keyword) => {
+      const needle = keyword.trim().toLowerCase();
+      return needle.length > 0 && haystack.includes(needle);
+    });
+  });
   if (usable.length === 0) {
     return null;
   }

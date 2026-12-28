@@ -9,6 +9,8 @@ import { parseWebLLMSizeText } from '../hooks/useEnhancedInference';
 import { type LibraryFile, resolveLibraryReferences } from '../services/storage/LibraryStorage';
 import { buildPromptWithDocuments, MAX_DOC_PROMPT_CHARS, MAX_TOTAL_DOC_PROMPT_CHARS } from '../services/attachments';
 import { getEngineType, getModelConfig, getWasmFallbackModelId } from '../services/models/model-registry';
+import { buildMemoryPromptBlock } from '../services/storage/MemoryStorage';
+import { type MemoryEntry } from '../types';
 import { version as appVersion } from '../../package.json';
 
 // ============================================================================
@@ -312,5 +314,56 @@ describe('parseListBlock', () => {
     const list = parseListBlock('- Punkt\n  eingerückte Fortsetzung');
     expect(list?.items.length).toBe(1);
     expect(list?.items[0].text).toContain('Fortsetzung');
+  });
+});
+
+// ============================================================================
+// buildMemoryPromptBlock - keyword scope (v4.3.52, ideas 85a/88)
+// ============================================================================
+
+describe('buildMemoryPromptBlock keyword scope', () => {
+  const mkEntry = (
+    id: string,
+    content: string,
+    mode?: 'always' | 'keyword',
+    keywords?: string[]
+  ): MemoryEntry => ({
+    id,
+    content,
+    createdAt: 1,
+    updatedAt: 1,
+    ...(mode !== undefined ? { mode } : {}),
+    ...(keywords !== undefined ? { keywords } : {}),
+  });
+  const header = 'Was die KI weiß:';
+  const alwaysEntry = mkEntry('a', 'Ich heiße Max');
+  const keywordEntry = mkEntry('b', 'Backt gern Sauerteigbrot', 'keyword', ['Backen', 'Brot']);
+
+  it('injects always-entries and holds keyword-entries back without context', () => {
+    const block = buildMemoryPromptBlock([alwaysEntry, keywordEntry], header);
+    expect(block).toContain('Max');
+    expect(block).not.toContain('Sauerteigbrot');
+  });
+
+  it('injects a keyword-entry when a keyword matches (case-insensitive)', () => {
+    const block = buildMemoryPromptBlock([alwaysEntry, keywordEntry], header, {}, 'Wie BACKT man ein Brot?');
+    expect(block).toContain('Max');
+    expect(block).toContain('Sauerteigbrot');
+  });
+
+  it('keeps the keyword-entry out on unrelated messages', () => {
+    const block = buildMemoryPromptBlock([alwaysEntry, keywordEntry], header, {}, 'Erzähl was vom Wetter');
+    expect(block).toContain('Max');
+    expect(block).not.toContain('Sauerteigbrot');
+  });
+
+  it('returns null when only non-matching keyword-entries exist', () => {
+    expect(buildMemoryPromptBlock([keywordEntry], header, {}, 'Anderes Thema')).toBeNull();
+  });
+
+  it('keyword-entries without keywords never inject (fallback safety)', () => {
+    const sloppyEntry = mkEntry('c', 'Ohne Schlüsselwörter', 'keyword', []);
+    const block = buildMemoryPromptBlock([sloppyEntry], header, {}, 'Ohne Schlüsselwörter');
+    expect(block).toBeNull();
   });
 });

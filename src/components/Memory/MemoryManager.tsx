@@ -29,6 +29,10 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
   const [newContent, setNewContent] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  // Scope of the entry being edited (v4.3.52): always-on like every entry
+  // before, or keyword sluice - injected only on keyword matches.
+  const [editMode, setEditMode] = useState<'always' | 'keyword'>('always');
+  const [editKeywords, setEditKeywords] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const customEntries = memories.filter((m) => !m.field);
@@ -60,9 +64,22 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
       return;
     }
     try {
-      await onUpdateMemory({ ...entry, content });
+      const keywords = editKeywords
+        .split(',')
+        .map((keyword) => keyword.trim())
+        .filter((keyword) => keyword.length > 0)
+        .slice(0, 8);
+      // A keyword scope without keywords would never inject anything -
+      // silently fall back to always-on so the entry cannot vanish.
+      const mode: MemoryEntry['mode'] = editMode === 'keyword' && keywords.length > 0 ? 'keyword' : 'always';
+      await onUpdateMemory({
+        ...entry,
+        content,
+        ...(mode === 'keyword' ? { mode, keywords } : { mode: undefined, keywords: undefined }),
+      });
       setEditingId(null);
       setEditContent('');
+      setEditKeywords('');
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save');
@@ -173,6 +190,49 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
                       rows={3}
                       className="w-full px-3 py-2 rounded-xl border border-zinc-500 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
                     />
+                    {/* Scope (v4.3.52): always-on or keyword sluice */}
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+                        {t('memory.scope')}
+                      </span>
+                      <div className="flex gap-1" role="group" aria-label={t('memory.scope')}>
+                        <button
+                          type="button"
+                          onClick={(): void => setEditMode('always')}
+                          aria-pressed={editMode === 'always'}
+                          className={`px-3 py-1 text-xs font-semibold rounded-lg border transition-colors ${
+                            editMode === 'always'
+                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+                              : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                          }`}
+                        >
+                          {t('memory.scopeAlways')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(): void => setEditMode('keyword')}
+                          aria-pressed={editMode === 'keyword'}
+                          className={`px-3 py-1 text-xs font-semibold rounded-lg border transition-colors ${
+                            editMode === 'keyword'
+                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+                              : 'border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                          }`}
+                        >
+                          {t('memory.scopeKeyword')}
+                        </button>
+                      </div>
+                    </div>
+                    {editMode === 'keyword' && (
+                      <input
+                        type="text"
+                        id={`memory-keywords-${entry.id}`}
+                        value={editKeywords}
+                        onChange={(e) => setEditKeywords(e.target.value)}
+                        placeholder={t('memory.keywordsPlaceholder')}
+                        aria-label={t('memory.scopeKeyword')}
+                        className="w-full mt-2 px-3 py-2 rounded-xl border border-zinc-500 bg-white dark:bg-zinc-800 text-sm text-zinc-800 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    )}
                     <div className="flex items-center justify-between gap-2 mt-2">
                       <span className="text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                         {editContent.length}/{MEMORY_ENTRY_MAX_CHARS}
@@ -182,6 +242,8 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
                           onClick={() => {
                             setEditingId(null);
                             setEditContent('');
+                            setEditKeywords('');
+                            setEditMode('always');
                             setError(null);
                           }}
                           className="px-3 py-1.5 text-sm rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
@@ -199,14 +261,23 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
-                    <p className="flex-1 text-sm text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap break-words">
-                      {entry.content}
-                    </p>
+                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                      <p className="text-sm text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap break-words">
+                        {entry.content}
+                      </p>
+                      {entry.mode === 'keyword' && (
+                        <span className="inline-flex items-center gap-1 self-start text-xs text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-full">
+                          🏷️ {t('memory.keywordBadge', { keywords: (entry.keywords ?? []).join(', ') })}
+                        </span>
+                      )}
+                    </div>
                     <div className="flex gap-1 flex-shrink-0">
                       <button
                         onClick={() => {
                           setEditingId(entry.id);
                           setEditContent(entry.content);
+                          setEditMode(entry.mode === 'keyword' ? 'keyword' : 'always');
+                          setEditKeywords((entry.keywords ?? []).join(', '));
                         }}
                         className="p-2 text-sm rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors"
                         aria-label={t('common.edit')}

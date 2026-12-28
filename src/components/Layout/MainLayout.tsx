@@ -486,8 +486,10 @@ export const MainLayout: FC = () => {
         hobbies: t('memory.fieldHobbies'),
         location: t('memory.fieldLocation'),
       };
+      // Keyword-scoped memory entries (v4.3.52) match against the
+      // outgoing request - the resolved prompt incl. library references.
       const memoryBlock = settings.memoryEnabled
-        ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels)
+        ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels, promptWithLibrary)
         : null;
       const systemPrompt = [memoryBlock, activeProfile.systemPrompt]
         .filter(Boolean)
@@ -633,8 +635,10 @@ export const MainLayout: FC = () => {
         hobbies: t('memory.fieldHobbies'),
         location: t('memory.fieldLocation'),
       };
+      // Keyword-scoped memory entries (v4.3.52) match against the
+      // question that is being re-run.
       const memoryBlock = settings.memoryEnabled
-        ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels)
+        ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels, last.content)
         : null;
       const systemPrompt = [memoryBlock, activeProfile.systemPrompt]
         .filter(Boolean)

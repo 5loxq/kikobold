@@ -135,6 +135,12 @@ try {
   ok('Roadmap: global search removed, new directions listed',
     !/Globale Suche|Global search/.test(roadmapTxt) && /Wissensspeicher|RAG/i.test(roadmapTxt));
 
+  // 3f) Memory scope (v4.3.52, Wissen): the page explains the new
+  // always-on / keyword injection scope
+  await openSidebarEntry('Gedächtnis');
+  const memoryTxt = await page.evaluate(() => document.body.innerText.slice(0, 2500));
+  ok('Memory page mentions injection scope', /Geltungsbereich|Scope/i.test(memoryTxt));
+
   for (const [label, pattern] of [
     ['Hilfe', /Hilfe|What's new|Tour|Help/i],
     ['Roadmap', /Roadmap/i],

@@ -266,6 +266,9 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4352": {
+      "item1": "Knowledge with scope: memory entries can be injected always - or only when one of their keywords appears in your question. The foundation for the later RAG (embeddings stay planned)."
+    },
     "v4351": {
       "item1": "Roadmap refreshed: the shipped global search now only lives in the changelog. Newly announced directions: chat branching, local speech recognition (Whisper), a knowledge base (RAG), complete backups including models, and a native iOS app."
     },
@@ -429,7 +432,7 @@
   },
   "memory": {
     "title": "Memory",
-    "introText": "Write down facts about yourself that the AI should know with every message. The entries apply to all chats and are included in exports as a backup. The AI reads the memory but does not store anything itself: it does not automatically remember what you tell it.",
+    "introText": "Write down facts about yourself that the AI should know with every message. The entries apply to all chats and are included in exports as a backup. The AI reads the memory but does not store anything itself: it does not automatically remember what you tell it. Each entry has a scope: always inject it - or only when one of its keywords appears in your question.",
     "fieldsTitle": "About me",
     "fieldsHint": "Saved automatically when you leave the field. Emptying it deletes the entry.",
     "fieldName": "Name",
@@ -441,6 +444,11 @@
     "fieldLocation": "Location",
     "fieldLocationPlaceholder": "e.g. Exampletown",
     "newEntry": "Additional entry",
+    "scope": "Scope",
+    "scopeAlways": "Always inject",
+    "scopeKeyword": "By keywords",
+    "keywordsPlaceholder": "e.g. baking, bread, recipe - comma-separated",
+    "keywordBadge": "injected when: {{keywords}}",
     "placeholder": "e.g. I am Max and I live in Exampletown.",
     "add": "Add",
     "save": "Save",
@@ -534,7 +542,7 @@
     "profilesTitle": "Profiles",
     "profilesDescription": "Profiles control how the AI behaves: the system prompt defines its personality (for example 'Answer briefly and precisely'), the temperature determines how creative or factual the answers are. You can switch the active profile at the top of the chat; it applies to all messages you send afterwards.",
     "memoryTitle": "Memory - What the AI Knows About You",
-    "memoryText": "Normally the AI only knows the current chat (see above). Under 'Memory' in the menu you can store facts about yourself which are then included with every message in every chat - with ready-made fields for name, work, hobbies and location plus your own free entries. The AI reads these entries but does not store anything itself: what you tell it in a chat is not remembered automatically. You can edit or delete entries at any time. The memory is limited (1000 characters in total) so the small models are not overwhelmed.",
+    "memoryText": "Normally the AI only knows the current chat (see above). Under 'Memory' in the menu you can store facts about yourself which are then included with every message in every chat - with ready-made fields for name, work, hobbies and location plus your own free entries. The AI reads these entries but does not store anything itself: what you tell it in a chat is not remembered automatically. You can edit or delete entries at any time. The memory is limited (1000 characters in total) so the small models are not overwhelmed. The scope controls when an entry joins: always - or only when one of its keywords appears in the question.",
     "memoryHowTo": "Example entries: 'I am Max', 'I work as a baker', 'I like hiking and gaming'.",
     "importExportTitle": "Import & Export",
     "importExportIntro": "Your chats belong to you - back them up, move them to another device or restore them at any time:",
@@ -602,7 +610,7 @@
     "chat4": "Local speech recognition (Whisper): dictation without the cloud - the speech model runs right in the browser.",
     "docsTitle": "Documents & knowledge",
     "docs1": "Load a PDF or text file and ask questions about it - locally.",
-    "docs2": "Knowledge base (RAG): load documents once and ask questions about them in every chat - the big brother of file Q&A, fully local.",
+    "docs2": "True RAG with embeddings: automatically find the passages of your documents and notes that match the question - the extension of the knowledge store, fully local.",
     "privacyTitle": "Privacy & control",
     "privacy1": "App lock with PIN or fingerprint.",
     "privacy2": "Incognito chat without traces.",
