@@ -159,7 +159,12 @@
     "summaryAssistant": "Assistant",
     "exportMarkdown": "Download chat as a Markdown file",
     "exportMarkdownShort": "Markdown",
-    "voicePrivacyWarning": "Privacy notice: Voice input uses your browser's speech recognition. Audio is sent to the browser vendor's servers (e.g. Google) for recognition – it does not run locally on your device. All other features of this app remain fully local. Use voice input anyway?"
+    "voicePrivacyWarning": "Privacy notice: Voice input uses your browser's speech recognition. Audio is sent to the browser vendor's servers (e.g. Google) for recognition – it does not run locally on your device. All other features of this app remain fully local. Use voice input anyway?",
+    "loadingImage": "Loading image...",
+    "externalImageBlocked": "External image blocked",
+    "noContent": "No content",
+    "copy": "Copy",
+    "copyCode": "Copy code"
   },
   "tab": {
     "generating": "AI is thinking…",
@@ -428,6 +433,11 @@
       "item2": "Security: link and image URLs containing a backslash (e.g. /\\evil.example) are now blocked – browsers would otherwise have resolved them to a foreign address.",
       "item3": "Fixed: backup import could overwrite existing chats and single broken entries aborted the whole import; deleting the last profile now sticks.",
       "item4": "Fixed: messages could be lost on a fast double-send, wake-lock/abort races (screen staying on, generation not cancellable), download aborts on export in Firefox, and the GB display during model download."
+    },
+    "v4353": {
+      "item1": "Accessibility & security: screenshot review with axe-core across all 19 views (light and dark) — 0 violations. Focus order, skip link, dialog traps and contrasts measured; contrast raised in the sidebar and image studio, profile cards without nested buttons, every page with exactly one main heading.",
+      "item2": "Keyboard shortcuts can be switched off: J/K/C/? have a toggle under Settings → Accessibility (WCAG 2.1.4).",
+      "item3": "Security: the axe-core audit now runs in CI (19 views, light+dark), unit tests too; GitHub workflows with least privilege, dependencies updated (Vite 8.4.6, typescript-eslint 8.79 — remaining audit findings are in the Node image chain only, not shipped to the browser)."
     }
   },
   "memory": {
@@ -835,6 +845,8 @@
     "readableTextHint": "More line height and slight letter spacing in messages and the input field.",
     "reduceMotion": "Reduce animations",
     "reduceMotionHint": "Hides movement and transitions - independent of the system setting.",
+    "messageShortcuts": "Message shortcuts (J/K/C/?)",
+    "messageShortcutsHint": "Single keys jump between messages and copy them (WCAG 2.1.4: can be switched off if you prefer working with Tab only).",
     "readableFont": "Readable font (Atkinson Hyperlegible)",
     "readableFontHint": "A typeface specifically designed for low vision - letter shapes that are hard to confuse.",
     "highContrast": "High contrast",
@@ -861,6 +873,7 @@
     "banner": "You are offline - downloaded models and chats keep working, downloads need a connection."
   },
   "a11y": {
+    "sidebarLandmark": "Sidebar",
     "skipToContent": "Skip to chat",
     "generatingStarted": "The response is being generated.",
     "responseReady": "The response is ready.",
@@ -870,7 +883,9 @@
     "shortcutNewerMessage": "J: jump to the next message",
     "shortcutCopy": "C: copy the focused message",
     "shortcutDialog": "?: open this overview",
-    "shortcutClearFocus": "Esc: clear the message focus"
+    "shortcutClearFocus": "Esc: clear the message focus",
+    "taskDone": "Done",
+    "taskOpen": "Open"
   },
   "palette": {
     "title": "Command palette",

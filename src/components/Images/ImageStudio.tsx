@@ -192,7 +192,7 @@ export const ImageStudio: React.FC<ImageStudioProps> = ({ onNavigateBack }) => {
           <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1 leading-relaxed">
             {t('imagesPage.safetyNoticeText')}
           </p>
-          <p className="text-zinc-500 dark:text-zinc-500 text-xs mt-2 leading-relaxed border-t border-zinc-200 dark:border-zinc-700 pt-2">
+          <p className="text-zinc-500 dark:text-zinc-400 text-xs mt-2 leading-relaxed border-t border-zinc-200 dark:border-zinc-700 pt-2">
             {t('imagesPage.safetyDisclaimer')}
           </p>
         </div>
@@ -262,7 +262,7 @@ export const ImageStudio: React.FC<ImageStudioProps> = ({ onNavigateBack }) => {
           />
 
           <label htmlFor="image-negative-prompt" className="block font-semibold mt-4 mb-2 text-zinc-800 dark:text-zinc-100">
-            {t('imagesPage.negativePrompt')} <span className="font-normal text-zinc-400">({t('common.optional')})</span>
+            {t('imagesPage.negativePrompt')} <span className="font-normal text-zinc-500 dark:text-zinc-400">({t('common.optional')})</span>
           </label>
           <input
             id="image-negative-prompt"
@@ -296,7 +296,7 @@ export const ImageStudio: React.FC<ImageStudioProps> = ({ onNavigateBack }) => {
             </div>
             <div>
               <label htmlFor="image-seed" className="block font-semibold mb-2 text-zinc-800 dark:text-zinc-100">
-                {t('imagesPage.seed')} <span className="font-normal text-zinc-400">({t('common.optional')})</span>
+                {t('imagesPage.seed')} <span className="font-normal text-zinc-500 dark:text-zinc-400">({t('common.optional')})</span>
               </label>
               <input
                 id="image-seed"

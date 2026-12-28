@@ -16,6 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Highlight, type PrismTheme } from 'prism-react-renderer';
 import { error as logError } from '../../services/logging';
 import { useDarkMode } from '../../hooks/useDarkMode';
@@ -46,6 +47,10 @@ const renderKatex = (katex: KatexModule, tex: string, displayMode: boolean): str
       throwOnError: false,
       strict: false,
       output: 'html',
+      // Explicit, even though KaTeX defaults to false: with trust:true the
+      // \href / \url commands would emit arbitrary URLs (incl. javascript:)
+      // into the HTML string we inject via dangerouslySetInnerHTML.
+      trust: false,
     });
   } catch {
     return null;
@@ -306,25 +311,29 @@ interface MarkdownRendererProps {
   maxCodeBlockHeight?: string | number;
 }
 
-// Custom components for markdown rendering
+// Custom components for markdown rendering.
+//
+// Markdown headings start at <h2>: the chat title is the page's <h1>, so a
+// "# Title" inside a model answer must not add a second top-level heading
+// (the visual size classes are unchanged - only the tag moved down a level).
 const Heading1: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h1 className="text-3xl font-bold my-4 text-gray-800 dark:text-gray-100">{children}</h1>
+  <h2 className="text-3xl font-bold my-4 text-gray-800 dark:text-gray-100">{children}</h2>
 );
 
 const Heading2: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="text-2xl font-bold my-3 text-gray-800 dark:text-gray-100">{children}</h2>
+  <h3 className="text-2xl font-bold my-3 text-gray-800 dark:text-gray-100">{children}</h3>
 );
 
 const Heading3: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="text-xl font-bold my-2 text-gray-800 dark:text-gray-100">{children}</h3>
+  <h4 className="text-xl font-bold my-2 text-gray-800 dark:text-gray-100">{children}</h4>
 );
 
 const Heading4: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h4 className="text-lg font-semibold my-2 text-gray-700 dark:text-gray-300">{children}</h4>
+  <h5 className="text-lg font-semibold my-2 text-gray-700 dark:text-gray-300">{children}</h5>
 );
 
 const Heading5: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h5 className="text-base font-semibold my-1 text-gray-700 dark:text-gray-300">{children}</h5>
+  <h6 className="text-base font-semibold my-1 text-gray-700 dark:text-gray-300">{children}</h6>
 );
 
 const Heading6: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -372,6 +381,7 @@ const Link: React.FC<{ href?: string; children: React.ReactNode; onClick?: (url:
 };
 
 const Image: React.FC<{ src?: string; alt?: string; onClick?: (src: string) => void }> = ({ src, alt, onClick }) => {
+  const { t } = useTranslation();
   const [loaded, setLoaded] = useState(false);
 
   const handleClick = useCallback(() => {
@@ -386,7 +396,7 @@ const Image: React.FC<{ src?: string; alt?: string; onClick?: (src: string) => v
   if (!isSafeImageUrl(src)) {
     return (
       <div className="my-4 px-3 py-2 text-xs rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700" role="note">
-        [Externes Bild blockiert{alt ? `: ${alt}` : ''}]
+        [{t('chat.externalImageBlocked')}{alt ? `: ${alt}` : ''}]
       </div>
     );
   }
@@ -414,7 +424,7 @@ const Image: React.FC<{ src?: string; alt?: string; onClick?: (src: string) => v
         ? <button type="button" onClick={handleClick} className="cursor-zoom-in">{img}</button>
         : img}
       {!loaded && (
-        <div className="text-center text-gray-400 text-sm py-2">Loading image...</div>
+        <div className="text-center text-gray-500 dark:text-gray-400 text-sm py-2">{t('chat.loadingImage')}</div>
       )}
     </div>
   );
@@ -439,19 +449,25 @@ const List: React.FC<{ children: React.ReactNode; ordered?: boolean }> = ({ chil
   );
 };
 
-const ListItem: React.FC<{ children: React.ReactNode; checked?: boolean }> = ({ children, checked }) => (
+const ListItem: React.FC<{ children: React.ReactNode; checked?: boolean }> = ({ children, checked }) => {
+  const { t } = useTranslation();
+  return (
   <li className={`my-1 ${checked !== undefined ? 'flex items-center gap-2' : ''}`}>
     {checked !== undefined && (
       <input
         type="checkbox"
         checked={checked}
         readOnly
+        // The box only mirrors the markdown task state - without a name the
+        // read-only checkbox fails the axe "label" check (WCAG 3.3.2/4.1.2).
+        aria-label={checked ? t('a11y.taskDone') : t('a11y.taskOpen')}
         className="rounded border-gray-300 dark:border-gray-600 text-blue-600 dark:text-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400"
       />
     )}
     {children}
   </li>
-);
+  );
+};
 
 // Code block with copy button
 interface CodeBlockProps {
@@ -461,6 +477,7 @@ interface CodeBlockProps {
 }
 
 const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, maxHeight }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   // Syntax highlighting needs a JS theme object, so the dark mode state
   // comes from the hook instead of a CSS class
@@ -504,10 +521,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, maxHeight }) => 
         <button
           onClick={handleCopy}
           className="flex items-center gap-1 px-2 py-1 text-xs rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          title="Copy code"
+          title={t('chat.copyCode')}
         >
-          <span className="text-sm">📋</span>
-          {copied ? 'Copied!' : 'Copy'}
+          <span className="text-sm" aria-hidden="true">📋</span>
+          {copied ? t('chat.copied') : t('chat.copy')}
         </button>
       </div>
       <div
@@ -567,8 +584,9 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   onImageClick,
   maxCodeBlockHeight,
 }) => {
+  const { t } = useTranslation();
   if (!content || content.trim().length === 0) {
-    return <p className="text-gray-500 dark:text-gray-400 italic">No content</p>;
+    return <p className="text-gray-500 dark:text-gray-400 italic">{t('chat.noContent')}</p>;
   }
 
   return (

@@ -28,6 +28,10 @@ export interface AppSettings {
   highContrast: boolean;
   /** Atkinson Hyperlegible instead of Inter (designed for low vision) */
   readableFont: boolean;
+  /** Single-key shortcuts in the chat: J/K move the message focus, C copies,
+   *  ? opens the shortcut overview (WCAG 2.1.4 - character key shortcuts
+   *  must be switchable off) */
+  messageShortcuts: boolean;
   /** Speech rate for text-to-speech (0.5 - 1.5) */
   speechRate: number;
 }
@@ -47,6 +51,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   reduceMotion: false,
   highContrast: false,
   readableFont: false,
+  messageShortcuts: true,
   speechRate: 1,
 };
 
@@ -80,6 +85,7 @@ export const loadSettings = (): AppSettings => {
       reduceMotion: isBoolean(parsed.reduceMotion) ? parsed.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
       highContrast: isBoolean(parsed.highContrast) ? parsed.highContrast : DEFAULT_SETTINGS.highContrast,
       readableFont: isBoolean(parsed.readableFont) ? parsed.readableFont : DEFAULT_SETTINGS.readableFont,
+      messageShortcuts: isBoolean(parsed.messageShortcuts) ? parsed.messageShortcuts : DEFAULT_SETTINGS.messageShortcuts,
       defaultProfileId: typeof parsed.defaultProfileId === 'string' ? parsed.defaultProfileId : null,
       defaultModelId: typeof parsed.defaultModelId === 'string' ? parsed.defaultModelId : null,
     };

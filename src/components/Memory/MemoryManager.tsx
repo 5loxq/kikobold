@@ -89,18 +89,18 @@ export const MemoryManager: React.FC<MemoryManagerProps> = ({
   return (
     <div className="flex-1 overflow-auto">
       <div className="p-4 sm:p-8 max-w-3xl mx-auto" data-tour="memory-page">
-        <h2 className="text-2xl font-bold mb-2 text-zinc-800 dark:text-zinc-100">
+        <h1 className="text-2xl font-bold mb-2 text-zinc-800 dark:text-zinc-100">
           🧠 {t('memory.title')}
-        </h2>
+        </h1>
         <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
           {t('memory.introText')}
         </p>
 
         {/* Predefined fields */}
         <div className="bg-white dark:bg-zinc-900 rounded-2xl p-5 shadow-sm border border-zinc-200 dark:border-zinc-800 mb-4">
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-3">
+          <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-200 mb-3">
             {t('memory.fieldsTitle')}
-          </h3>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {MEMORY_FIELDS.map((field) => (
               <div key={field.key}>

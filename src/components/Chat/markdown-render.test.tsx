@@ -99,7 +99,9 @@ describe('MarkdownRenderer rendering', () => {
 
   it('parses inline formatting inside headings', () => {
     const html = renderToHtml('# Titel **fett** und `code`');
-    expect(html).toContain('<h1');
+    // Markdown h1 renders as <h2> (the chat title is the page's only <h1>)
+    expect(html).toContain('<h2');
+    expect(html).not.toContain('<h1');
     expect(html).toContain('<strong');
     expect(html).toContain('>fett<');
     expect(html).toContain('<code');

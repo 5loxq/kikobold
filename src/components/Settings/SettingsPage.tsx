@@ -32,14 +32,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   return (
     <div className="flex-1 overflow-auto">
       <div className="p-4 sm:p-8 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold mb-6 text-zinc-800 dark:text-zinc-100">{t('settings.title')}</h2>
+        <h1 className="text-2xl font-bold mb-6 text-zinc-800 dark:text-zinc-100">{t('settings.title')}</h1>
 
         <div className="space-y-4">
           {/* Appearance */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-4 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-4 text-zinc-800 dark:text-zinc-100">
               {t('settings.appearance')}
-            </h3>
+            </h2>
             <div className="grid grid-cols-3 gap-2">
               {themeOptions.map((option) => (
                 <button
@@ -60,9 +60,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           {/* Defaults */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
               {t('settings.defaultsTitle')}
-            </h3>
+            </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
               {t('settings.defaultsText')}
             </p>
@@ -107,9 +107,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           {/* Accessibility */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
               {t('settings.a11y')}
-            </h3>
+            </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-4">
               {t('settings.a11yText')}
             </p>
@@ -205,13 +205,30 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 className="mt-1 w-5 h-5 rounded accent-indigo-600 flex-shrink-0"
               />
             </label>
+
+            <label className="flex items-start justify-between gap-3 cursor-pointer mt-4">
+              <span>
+                <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                  {t('settings.messageShortcuts')}
+                </span>
+                <span className="block text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                  {t('settings.messageShortcutsHint')}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.messageShortcuts}
+                onChange={(e) => onChange({ ...settings, messageShortcuts: e.target.checked })}
+                className="mt-1 w-5 h-5 rounded accent-indigo-600 flex-shrink-0"
+              />
+            </label>
           </section>
 
           {/* Behavior */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-4 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-4 text-zinc-800 dark:text-zinc-100">
               {t('settings.behavior')}
-            </h3>
+            </h2>
 
             <label className="flex items-start justify-between gap-3 cursor-pointer mb-4">
               <span>
@@ -267,9 +284,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           {/* Storage */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
               {t('settings.storage')}
-            </h3>
+            </h2>
             <p className="text-zinc-600 dark:text-zinc-400">
               {t('settings.downloadedModels')}: {downloadedModels.length}
             </p>
@@ -300,9 +317,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           {/* About */}
           <section className="bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
-            <h3 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
+            <h2 className="font-bold text-lg mb-2 text-zinc-800 dark:text-zinc-100">
               {t('settings.about')}
-            </h3>
+            </h2>
             <p className="text-zinc-600 dark:text-zinc-400">
               KI Kobold v{appVersion}
             </p>

@@ -343,7 +343,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   return (
-    <div
+    // <aside> = complementary landmark: without it the brand header, the
+    // "Verlauf" label and the language switcher sit outside any landmark
+    // (axe "region"). The <nav> inside keeps its own landmark.
+    <aside
+      aria-label={t('a11y.sidebarLandmark')}
       className={`${
         isCollapsed ? 'w-16' : 'w-64'
       } bg-zinc-950 text-white ${fillHeight ? 'h-full' : 'h-screen'} flex flex-col transition-all duration-300 border-r border-zinc-800/60`}
@@ -355,7 +359,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="w-8 h-8 rounded-xl bg-indigo-700 flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-500/20">
               AI
             </div>
-            <h1 className="text-base font-semibold tracking-tight">{t('sidebar.title')}</h1>
+            {/* Brand text, not a heading: every view brings its own <h1>
+                (page title), a second one here broke "one h1 per page". */}
+            <span className="text-base font-semibold tracking-tight">{t('sidebar.title')}</span>
           </div>
         )}
         <button
@@ -434,9 +440,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {!isCollapsed && (
         <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3 relative">
           <div className="flex items-center justify-between mb-2 px-2">
-            <h3 className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">
+            <div className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">
               {t('sidebar.history')}
-            </h3>
+            </div>
             <button
               onClick={() => openCreateFolderForm(null)}
               className="text-xs text-zinc-400 hover:text-white transition-colors p-1 rounded"
@@ -471,7 +477,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 placeholder={t('sidebar.folderNamePrompt')}
                 aria-label={t('sidebar.newFolder')}
-                className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-zinc-600 bg-zinc-900 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-zinc-600 bg-zinc-900 text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 onClick={submitCreateFolder}
@@ -583,7 +589,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </span>
                         <span aria-hidden="true">📁</span>
                         <span className="truncate">{folder.name}</span>
-                        <span className="text-xs text-zinc-500 ml-auto tabular-nums">{folderChats.length}</span>
+                        <span className="text-xs text-zinc-400 ml-auto tabular-nums">{folderChats.length}</span>
                       </button>
                       <button
                         onClick={() => startRenameFolder(folder)}
@@ -607,7 +613,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {!isCollapsedFolder && (
                   <div className="pl-3 mt-0.5">
                     {folderChats.length === 0 ? (
-                      <p className="text-xs text-zinc-600 px-3 py-1.5">{t('sidebar.emptyFolder')}</p>
+                      <p className="text-xs text-zinc-400 px-3 py-1.5">{t('sidebar.emptyFolder')}</p>
                     ) : (
                       folderChats.map(renderChatRow)
                     )}
@@ -631,7 +637,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={`mb-1 px-3 py-2 rounded-xl text-xs text-center transition-all ${
                 dropTarget?.type === 'ungrouped'
                   ? 'ring-2 ring-indigo-500 bg-zinc-900 text-zinc-200'
-                  : 'border-2 border-dashed border-zinc-700 text-zinc-500'
+                  : 'border-2 border-dashed border-zinc-700 text-zinc-400'
               }`}
             >
               ↩ {t('sidebar.dropToRemove')}
@@ -642,7 +648,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {ungroupedChats.length > 0 && (
             <div className={folders.length > 0 ? 'mt-2 pt-2 border-t border-zinc-800/60' : ''}>
               {folders.length > 0 && (
-                <p className="text-xs text-zinc-600 px-2 mb-1">{t('sidebar.withoutFolder')}</p>
+                <p className="text-xs text-zinc-400 px-2 mb-1">{t('sidebar.withoutFolder')}</p>
               )}
               {ungroupedChats.map(renderChatRow)}
             </div>
@@ -668,9 +674,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           onClick={() => onShowWhatsNew?.()}
           disabled={!onShowWhatsNew}
-          className="mt-2 w-full text-left text-xs text-zinc-500 hover:text-zinc-300 transition-colors disabled:cursor-default flex items-center gap-1.5"
+          className="mt-2 w-full text-left text-xs text-zinc-400 hover:text-zinc-200 transition-colors disabled:cursor-default flex items-center gap-1.5"
           title={t('sidebar.whatsNewHint')}
-          aria-label={t('sidebar.whatsNewHint')}
+          aria-label={`v${appVersion} – ${t('sidebar.whatsNewHint')}`}
         >
           v{appVersion}
           {unseenWhatsNew > 0 && (
@@ -683,6 +689,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </button>
       </div>
-    </div>
+    </aside>
   );
 };

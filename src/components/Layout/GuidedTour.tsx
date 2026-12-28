@@ -230,9 +230,9 @@ export const GuidedTour: FC<GuidedTourProps> = ({ onComplete }) => {
         <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
           {t('tour.progress', { current: stepIndex + 1, total: STEPS.length })}
         </p>
-        <h3 className="font-bold text-zinc-800 dark:text-zinc-100 mb-1.5">
+        <h2 className="font-bold text-zinc-800 dark:text-zinc-100 mb-1.5">
           {t(step.titleKey)}
-        </h3>
+        </h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
           {t(step.textKey)}
         </p>
