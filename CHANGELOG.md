@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.54] - 2026-12-28
+
+### Kontrast in Code-Blöcken (Nachtrag zum A11y-Audit)
+- **Syntaxfarben AA-fähig:** Der Prism-Highlighting-Theme-Fix für Markdown-Codeblöcke. Messung der Farben gegen ihren Hintergrund ergab in Hell 2,05–3,60:1 (Kommentare, Zahlen, Strings, Schlüsselwörter, Funktionen, Regex) und in Dunkel 3,87:1 (Kommentare) bzw. 4,33:1 (Regex) — axe-core hatte diese Inline-Styles nur als „incomplete" gelistet (Hintergrund nicht bestimmbar), die Lücke wurde per Kontrastrechnung gefunden. Neue Werte: hell Kommentar `#64748b` (4,55), Zahl/Property/Operator `#b45309` (4,80), String `#047857` (5,24), Keyword `#1d4ed8` (6,41), Funktion `#0f766e` (5,23), Regex `#b91c1c` (6,18); dunkel Kommentar `#a6b3cc` (5,68), Regex `#fca5a5` (6,32). Inline-Code hell von red-600 (4,39) auf red-700 (5,89).
+- **Warum ein eigener Release:** v4.3.53 war zu diesem Zeitpunkt bereits getaggt und live; der Fix ist eine reine Farbänderung in `MarkdownRenderer.tsx` (keine Logik).
+
 ## [4.3.53] - 2026-12-28
 
 ### Sicherheits- und Barrierefreiheits-Audit
