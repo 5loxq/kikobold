@@ -21,6 +21,12 @@ export interface WhatsNewEntry {
 /** All notable changes, newest first. Keep in sync with CHANGELOG.md. */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: '4.3.47',
+    itemKeys: [
+      'whatsNew.v4347.item1',
+    ],
+  },
+  {
     version: '4.3.46',
     itemKeys: [
       'whatsNew.v4346.item1',
