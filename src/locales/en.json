@@ -81,6 +81,12 @@
     "stop": "Stop",
     "copyMessage": "Copy message",
     "copied": "Copied!",
+    "pinMessage": "Pin message",
+    "unpinMessage": "Unpin message",
+    "pinnedSection": "Pinned messages",
+    "interruptedTitle": "Generation was interrupted",
+    "interruptedText": "The last answer never arrived (e.g. after a crash, reload or failed send). One click asks the question again.",
+    "regenerate": "Regenerate",
     "voiceInputTooltip": "Click to start/stop voice input",
     "searchInChat": "Search in chat",
     "thinkingProcess": "Thinking process",
@@ -240,8 +246,7 @@
     "howToText": "Simply write @ followed by the file name in your message - for example \"Summarize @notes\". You can leave out the extension (@notes instead of @notes.txt). At most 4000 characters per file flow into a request, 12000 in total - so trim large files to the essentials."
   },
   "attachments": {
-    "dropWarningTitle": "Drag & drop is not supported",
-    "dropWarningText": "Files cannot be dropped here. Use the paperclip (📎) next to the input field to attach a file instead."
+    "dropHint": "Drop files here to attach them"
   },
   "contact": {
     "title": "Contact",
@@ -261,6 +266,12 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4349": {
+      "item1": "Crash recovery: when a chat ends with an unanswered question (e.g. after a crash), reopening it offers a banner with one-click regeneration.",
+      "item2": "Pin messages: assistant answers can be pinned with the pin button - pinned answers appear at the top of the chat as quick access.",
+      "item3": "New keyboard shortcut: Ctrl+Shift+N (or Cmd+Shift+N) starts a new chat right away.",
+      "item4": "Drag & drop attachments: files can now be dragged directly onto the input field - same formats and limits as the paperclip button."
+    },
     "v4348": {
       "item1": "Self-hosting completed: the Qwen models' WebLLM engine libraries now also load from this site's own webspace - model downloads no longer leave Germany (except in the fallback error case)."
     },
@@ -548,6 +559,7 @@
     "shortcutsTitle": "Keyboard shortcuts",
     "shortcutsIntro": "These shortcuts save you trips to the mouse:",
     "shortcutSearch": "Ctrl+K / Cmd+K: open and close the chat search",
+    "shortcutNewChat": "Ctrl+Shift+N / Cmd+Shift+N: start a new chat",
     "shortcutCancel": "Esc: cancel the running generation (and close open popups)",
     "shortcutSend": "Enter: send message",
     "shortcutNewline": "Shift+Enter: insert a line break",

@@ -19,6 +19,8 @@ interface MessageListProps {
   speakingMessageId?: string | null;
   /** Read a message aloud / stop the speech (read-aloud button) */
   onToggleSpeak?: (messageId: string, content: string) => void;
+  /** Pin/unpin a message (assistant quick access, v4.3.49) */
+  onTogglePin?: (messageId: string, pinned: boolean) => void;
 }
 
 interface MessageBubbleProps {
@@ -27,6 +29,7 @@ interface MessageBubbleProps {
   focusedMessageId?: string | null;
   speakingMessageId?: string | null;
   onToggleSpeak?: (messageId: string, content: string) => void;
+  onTogglePin?: (messageId: string, pinned: boolean) => void;
 }
 
 // Memoized message component to prevent re-renders
@@ -58,7 +61,7 @@ const HighlightedText: React.FC<{ text: string; query: string; isUser: boolean }
   );
 };
 
-const MessageBubbleInner: React.FC<MessageBubbleProps> = ({ message, searchQuery, focusedMessageId, speakingMessageId, onToggleSpeak }) => {
+const MessageBubbleInner: React.FC<MessageBubbleProps> = ({ message, searchQuery, focusedMessageId, speakingMessageId, onToggleSpeak, onTogglePin }) => {
   const { t } = useTranslation();
   const isUser = message.role === 'user';
   const isFocused = focusedMessageId === message.id;
@@ -168,6 +171,24 @@ const MessageBubbleInner: React.FC<MessageBubbleProps> = ({ message, searchQuery
             >
               {copied ? '✓' : '⧉'}
             </button>
+            {/* Pin (assistant answers only, v4.3.49): pinned answers appear
+                as quick access at the top of the chat. */}
+            {!isUser && onTogglePin && (
+              <button
+                type="button"
+                onClick={() => onTogglePin(message.id, !message.pinned)}
+                className={`text-xs px-2 py-1 rounded transition-colors ${
+                  message.pinned
+                    ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
+                    : 'text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-300'
+                }`}
+                title={message.pinned ? t('chat.unpinMessage') : t('chat.pinMessage')}
+                aria-label={message.pinned ? t('chat.unpinMessage') : t('chat.pinMessage')}
+                aria-pressed={message.pinned}
+              >
+                📌
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -185,7 +206,11 @@ const MessageBubble = React.memo(MessageBubbleInner, (prevProps, nextProps) => {
     prevProps.searchQuery === nextProps.searchQuery &&
     prevProps.focusedMessageId === nextProps.focusedMessageId &&
     prevProps.speakingMessageId === nextProps.speakingMessageId &&
-    prevProps.onToggleSpeak === nextProps.onToggleSpeak
+    prevProps.onToggleSpeak === nextProps.onToggleSpeak &&
+    // The pinned flag flips without touching id/content/timestamp/role -
+    // without this line the memoized bubble would never re-render.
+    prevProps.message.pinned === nextProps.message.pinned &&
+    prevProps.onTogglePin === nextProps.onTogglePin
   );
 });
 
@@ -210,7 +235,7 @@ const StreamingBubble: React.FC<{ content: string }> = ({ content }) => {
 // Keeps long chats (hundreds of messages) smooth without full windowing.
 const MESSAGE_PAGE_SIZE = 50;
 
-const MessageListInner: React.FC<MessageListProps> = ({ messages, isLoading, isModelLoading, streamingMessage, messagesEndRef, searchQuery, focusedMessageId, speakingMessageId, onToggleSpeak }) => {
+const MessageListInner: React.FC<MessageListProps> = ({ messages, isLoading, isModelLoading, streamingMessage, messagesEndRef, searchQuery, focusedMessageId, speakingMessageId, onToggleSpeak, onTogglePin }) => {
     const { t } = useTranslation();
     const [visibleCount, setVisibleCount] = React.useState(MESSAGE_PAGE_SIZE);
     const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -234,6 +259,30 @@ const MessageListInner: React.FC<MessageListProps> = ({ messages, isLoading, isM
       [messages, visibleCount]
     );
     const hiddenCount = messages.length - visibleMessages.length;
+
+    // Pinned quick access (v4.3.49): pinned assistant answers surface at
+    // the top of the chat; clicking one jumps to the original bubble.
+    const pinnedMessages = React.useMemo(
+      () => messages.filter((m) => m.pinned === true),
+      [messages]
+    );
+
+    const jumpToMessage = React.useCallback((messageId: string): void => {
+      // A pinned message can sit above the loaded window: grow the window
+      // first, then scroll once the bubble is mounted.
+      const index = messages.findIndex((m) => m.id === messageId);
+      if (index >= 0 && messages.length - index > visibleCount) {
+        setVisibleCount(messages.length - index);
+      }
+      const reduceMotion =
+        document.documentElement.classList.contains('reduce-motion') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => {
+        document
+          .querySelector(`[data-message-id="${messageId}"]`)
+          ?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }, 50);
+    }, [messages, visibleCount]);
 
     const loadMore = React.useCallback((): void => {
       setVisibleCount((count) => count + MESSAGE_PAGE_SIZE);
@@ -272,6 +321,26 @@ const MessageListInner: React.FC<MessageListProps> = ({ messages, isLoading, isM
           </div>
         ) : (
           <>
+            {pinnedMessages.length > 0 && (
+              <div className="mb-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+                  📌 {t('chat.pinnedSection')}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {pinnedMessages.map((message) => (
+                    <button
+                      key={message.id}
+                      type="button"
+                      onClick={() => jumpToMessage(message.id)}
+                      className="max-w-xs truncate text-left px-3 py-1.5 rounded-xl text-xs bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
+                      title={stripHiddenPartsText(message.content).slice(0, 200)}
+                    >
+                      {stripHiddenPartsText(message.content).slice(0, 120) || '…'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {hiddenCount > 0 && (
               <button
                 type="button"
@@ -289,6 +358,7 @@ const MessageListInner: React.FC<MessageListProps> = ({ messages, isLoading, isM
                   focusedMessageId={focusedMessageId}
                   speakingMessageId={speakingMessageId}
                   onToggleSpeak={onToggleSpeak}
+                  onTogglePin={onTogglePin}
                 />
               </div>
             ))}

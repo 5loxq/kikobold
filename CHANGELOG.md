@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.49] - 2026-12-28
+
+### Neu („Chat-Komfort II“)
+- **Absturz-Wiederherstellung:** Endet ein Chat mit einer unbeantworteten Nutzerfrage (Absturz, Reload oder fehlgeschlagener Versand — die Nutzerfrage wird sofort persistiert, die Antwort erst nach Fertigstellung), zeigt der Chat beim Öffnen ein Banner „Generierung wurde unterbrochen“ mit Ein-Klick-„Neu generieren“. Ein Abbruch per Esc speichert den Teiltext weiterhin als Antwort und löst das Banner daher nicht aus.
+- **Nachrichten anpinnen:** Assistenten-Antworten haben eine Nadel (📌); angepinnte Antworten stehen am Chat-Anfang als Schnellzugriff (Klick springt zur Original-Nachricht, auch wenn sie erst nachgeladen werden muss). Das Pin-Flag ist ein normales Nachrichtenfeld wie `stats` — es überlebt den IndexedDB-Round-trip ohne Schema-Migration.
+- **Tastenkürzel Strg+Shift+N (Cmd+Shift+N):** startet überall in der App einen neuen Chat; in die Shortcut-Übersicht (?) und in die Shortcut-Liste der Hilfe-Seite aufgenommen.
+- **Drag & Drop für Anhänge:** Der Eingabefeld-Container ist eine Drop-Zone — Dateien lassen sich direkt dort ablegen und laufen durch dieselbe Logik wie die Büroklammer (ALLOWED_EXTENSIONS, Bild-Typen, Größen- und Anzahlen-Limits; Bilddateien nur bei multimodalen Modellen). Ersetzt die „Drag & Drop wird nicht unterstützt“-Warnung; window-weit bleibt verhindert, dass der Browser eine außerhalb abgelegte Datei öffnet.
+
 ## [4.3.48] - 2026-12-28
 
 ### Self-Hosting

@@ -17,6 +17,7 @@ export const ShortcutsDialog: FC<ShortcutsDialogProps> = ({ onClose }) => {
 
   const shortcuts = [
     t('help.shortcutSearch'),
+    t('help.shortcutNewChat'),
     t('help.shortcutCancel'),
     t('help.shortcutSend'),
     t('help.shortcutNewline'),

@@ -17,6 +17,9 @@ export interface Message {
   timestamp: number;
   /** How the answer was generated (assistant messages since v4.3.44) */
   stats?: MessageStats;
+  /** Pinned assistant answer - quick access at the top of the chat
+   *  (since v4.3.49). Absent on older messages, exactly like stats. */
+  pinned?: boolean;
 }
 
 export interface Chat {

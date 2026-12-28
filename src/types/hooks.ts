@@ -30,6 +30,8 @@ export interface UseChatReturn {
   createNewChat: (profileId: string, title?: string) => Promise<Chat>;
   /** Move a chat into a folder (null = ungrouped) */
   moveChatToFolder: (id: string, folderId: string | null) => Promise<void>;
+  /** Pin/unpin one message (assistant quick access, since v4.3.49) */
+  toggleMessagePin: (id: string, messageId: string, pinned: boolean) => Promise<void>;
 }
 
 // useProfiles hook return type

@@ -4,7 +4,6 @@ import { Chat, LocalModel, MemoryEntry, Profile } from '../../types';
 import { MessageList } from './MessageList';
 import { InputBox } from './InputBox';
 import { ChatExportImport } from './chat-export-import';
-import { FileDropWarning } from './FileDropWarning';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import type { LibraryFile } from '../../services/storage/LibraryStorage';
 import { getModelConfig, getRecommendedModelId, MODELS } from '../../services/models/model-registry';
@@ -49,6 +48,11 @@ interface ChatWindowProps {
   onSelectModel: (modelId: string) => void;
   onSelectProfile?: (profileId: string) => void;
   onRenameChat?: (chatId: string, newTitle: string) => void;
+  /** Re-run the generation for the last unanswered user message (crash
+   *  recovery banner, v4.3.49) */
+  onRegenerate?: () => void;
+  /** Pin/unpin a message (assistant quick access, v4.3.49) */
+  onTogglePin?: (messageId: string, pinned: boolean) => void;
   memories?: MemoryEntry[];
   library?: LibraryFile[];
   /** Current text size level - controlled by the quick control in the header */
@@ -116,6 +120,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   onSelectModel,
   onSelectProfile,
   onRenameChat,
+  onRegenerate,
+  onTogglePin,
   memories = [],
   library = [],
   textScale = 'standard',
@@ -157,6 +163,29 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       }
     }
   }, [isGenerating, chat?.messages, t]);
+
+  // Crash recovery (v4.3.49): evaluated once per opened chat. The user
+  // message is persisted immediately, the answer only when it finished -
+  // a chat that ENDS with a user message means the answer never arrived
+  // (app crash, reload or failed send). An Esc-cancel keeps its partial
+  // text as an assistant message and therefore does not trigger this.
+  const [interrupted, setInterrupted] = useState(false);
+  const interruptedChatIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if ((chat?.id ?? null) !== interruptedChatIdRef.current) {
+      interruptedChatIdRef.current = chat?.id ?? null;
+      const msgs = chat?.messages ?? [];
+      setInterrupted(msgs.length > 0 && msgs[msgs.length - 1].role === 'user');
+    }
+  }, [chat?.id, chat?.messages]);
+  // Once an answer has landed the chat is no longer interrupted (this
+  // also clears the banner after a successful regenerate).
+  useEffect(() => {
+    const msgs = chat?.messages ?? [];
+    if (msgs.length > 0 && msgs[msgs.length - 1].role === 'assistant') {
+      setInterrupted(false);
+    }
+  }, [chat?.messages]);
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const visibleMessages = React.useMemo(
@@ -419,8 +448,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     <div className="flex-1 flex flex-col bg-zinc-50 dark:bg-zinc-900 min-h-0">
       {/* Screen reader announcements for generation state changes */}
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-      {/* Drag & drop warning overlay (drop itself is not supported) */}
-      <FileDropWarning />
       {/* WebGPU Warning */}
       {webgpuAvailable === false && (
         <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 px-4 py-3">
@@ -431,6 +458,31 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           <p className="text-amber-600 dark:text-amber-500 text-xs mt-1 pl-7">
             💡 {t('chat.webgpuSpeedHint')}
           </p>
+        </div>
+      )}
+      {/* Crash recovery banner (v4.3.49): the answer to the last question
+          never arrived - offer a one-click regenerate. Hidden while a
+          generation is running (it may still be answering that question). */}
+      {interrupted && !isGenerating && !streamingMessage && onRegenerate && (
+        <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 px-4 py-3">
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <p className="text-amber-700 dark:text-amber-400 text-sm font-medium flex items-center gap-2">
+                <span className="text-lg" aria-hidden="true">⚠️</span>
+                {t('chat.interruptedTitle')}
+              </p>
+              <p className="text-amber-600 dark:text-amber-500 text-xs mt-0.5 pl-7">
+                {t('chat.interruptedText')}
+              </p>
+            </div>
+            <button
+              onClick={onRegenerate}
+              disabled={!isModelLoaded || isLoading}
+              className="px-4 py-1.5 rounded-xl text-sm font-medium bg-amber-600 text-white hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              🔄 {t('chat.regenerate')}
+            </button>
+          </div>
         </div>
       )}
       {/* Header */}
@@ -765,6 +817,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         focusedMessageId={focusedMessageIndex !== null ? visibleMessages[focusedMessageIndex]?.id ?? null : null}
         speakingMessageId={speakingMessageId}
         onToggleSpeak={handleToggleSpeak}
+        onTogglePin={onTogglePin}
       />
 
       {/* Input Area */}

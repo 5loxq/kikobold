@@ -202,6 +202,29 @@ export const useChat = (): UseChatReturn => {
     }
   }, [chat, loadChats]);
 
+  // Pin/unpin a single message (assistant quick access, v4.3.49). Like
+  // renameChat: single-transaction storage update, then refresh the open
+  // chat and the chat list (the pin bumps updatedAt).
+  const toggleMessagePin = useCallback(async (id: string, messageId: string, pinned: boolean) => {
+    try {
+      if (typeof id !== 'string' || id.trim().length === 0) {
+        throw new Error('Invalid chat ID');
+      }
+
+      await ChatStorage.setMessagePinned(id, messageId, pinned);
+      if (chat?.id === id) {
+        const refreshed = await ChatStorage.getChat(id);
+        if (refreshed) {
+          setChat(refreshed);
+        }
+      }
+      await loadChats();
+    } catch (error) {
+      logError('Failed to toggle message pin:', error instanceof Error ? error : new Error(String(error)));
+      throw error;
+    }
+  }, [chat, loadChats]);
+
   return {
     chat,
     chats,
@@ -213,5 +236,6 @@ export const useChat = (): UseChatReturn => {
     renameChat,
     createNewChat,
     moveChatToFolder,
+    toggleMessagePin,
   };
 };
