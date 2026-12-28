@@ -266,6 +266,11 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4350": {
+      "item1": "Strg+K (bzw. Cmd+K) öffnet die neue Befehlspalette: Aktionen, Ansichten, Chats und Modelle mit unscharfer Suche - ein Eingabefeld für alles.",
+      "item2": "Globale Suche über alle Chats: Die Palette durchsucht Chat-Namen und den Inhalt aller Nachrichten und zeigt einen Textausschnitt. Ein Klick springt zum Chat und füllt dessen Suche vor.",
+      "item3": "Die Chat-Suche ist weiterhin über die Lupe 🔍 in der Chat-Kopfzeile erreichbar - Strg+K gehört jetzt zur Palette."
+    },
     "v4349": {
       "item1": "Absturz-Wiederherstellung: Endet ein Chat mit einer unbeantworteten Frage (z. B. nach einem Absturz), zeigt er beim Öffnen ein Banner mit Ein-Klick-Neu-Generierung.",
       "item2": "Nachrichten anpinnen: Assistenten-Antworten lassen sich mit der Nadel anpinnen - angepinnte Antworten stehen am Chat-Anfang als Schnellzugriff.",
@@ -558,7 +563,8 @@
     "tip4": "Wenn eine Antwort Unsinn ist: Frage neu stellen oder einen neuen Chat starten",
     "shortcutsTitle": "Tastatur-Shortcuts",
     "shortcutsIntro": "Diese Shortcuts ersparen dir Wege mit der Maus:",
-    "shortcutSearch": "Strg+K bzw. Cmd+K: Chat-Suche öffnen und schließen",
+    "shortcutSearch": "Strg+K bzw. Cmd+K: Befehlspalette und globale Suche über alle Chats öffnen und schließen",
+    "shortcutChatSearch": "🔍 in der Chat-Kopfzeile: Suche im aktuellen Chat öffnen und schließen",
     "shortcutNewChat": "Strg+Shift+N bzw. Cmd+Shift+N: neuen Chat starten",
     "shortcutCancel": "Esc: laufende Generierung abbrechen (und offene Popups schließen)",
     "shortcutSend": "Enter: Nachricht senden",
@@ -848,6 +854,17 @@
     "shortcutCopy": "C: fokussierte Nachricht kopieren",
     "shortcutDialog": "?: diese Übersicht öffnen",
     "shortcutClearFocus": "Esc: Nachrichten-Fokus aufheben"
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "placeholder": "Suchen oder Befehl eingeben ...",
+    "sectionActions": "Aktionen",
+    "sectionViews": "Ansichten",
+    "sectionChats": "Chats",
+    "sectionModels": "Modelle",
+    "noResults": "Keine Treffer",
+    "hint": "↑↓ auswählen · Enter ausführen · Esc schließen",
+    "newChat": "Neuer Chat"
   },
   "privacy": {
     "title": "Datenschutzerklärung",
