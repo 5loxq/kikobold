@@ -31,6 +31,14 @@ const consoleErrors = [];
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
 page.on('pageerror', (e) => consoleErrors.push('PAGEERROR: ' + String(e).slice(0, 200)));
 
+// 404s of the self-hosting model probe are EXPECTED and not failures: the
+// app checks whether a model exists on its own webspace before downloading;
+// a 404 there means "not self-hosted, use the HuggingFace fallback"
+// (see KIKOBOLD.md section 4). These URLs are tracked here so the final
+// console-error check can attribute the "404" console message correctly.
+const notFoundUrls = [];
+page.on('response', (r) => { if (r.status() === 404) notFoundUrls.push(r.url()); });
+
 try {
   // 1) App boot
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -139,7 +147,14 @@ try {
   }
 
   // 5) Console errors (GPU-missing on headless CI runners is expected noise)
-  const realErrors = consoleErrors.filter((e) => !/favicon|sourcemap|DevTools|GPU|WebGPU/i.test(e));
+  const modelsProbeOnly = notFoundUrls.length > 0 && notFoundUrls.every((u) => /\/models\//.test(u));
+  if (modelsProbeOnly) {
+    ok('Self-hosting model probe returns 404 -> HuggingFace fallback', true,
+       `${notFoundUrls.length} Probe-URL(s): ${notFoundUrls[0].split('/').slice(3, 5).join('/')}/...`);
+  }
+  const realErrors = consoleErrors.filter((e) =>
+    !/favicon|sourcemap|DevTools|GPU|WebGPU/i.test(e)
+    && !(modelsProbeOnly && /404/.test(e)));
   ok('No critical console errors', realErrors.length === 0, realErrors.slice(0, 3).join(' || ') || 'clean');
 } finally {
   await browser.close();
