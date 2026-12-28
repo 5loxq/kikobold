@@ -32,7 +32,11 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ onNavigateBack }) => {
     },
     {
       titleKey: 'privacy.modelsTitle',
-      textKeys: ['privacy.modelsText1', 'privacy.modelsText2'],
+      textKeys: ['privacy.modelsText1', 'privacy.modelsText2', 'privacy.modelsText3'],
+    },
+    {
+      titleKey: 'privacy.speechTitle',
+      textKeys: ['privacy.speechText'],
     },
     {
       titleKey: 'privacy.trackingTitle',

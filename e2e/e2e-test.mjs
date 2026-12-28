@@ -6,8 +6,8 @@
  * recommendation button, FAQ, model download + load, real chat round-trip.
  *
  * Usage:
- *   node e2e/e2e-test.js                       # against production
- *   BASE_URL=http://localhost:4173 node e2e/e2e-test.js
+ *   node e2e/e2e-test.mjs                       # against production
+ *   BASE_URL=http://localhost:5173 node e2e/e2e-test.mjs
  *
  * Skips the (heavy) model download test when SKIP_MODEL_TEST=1.
  */

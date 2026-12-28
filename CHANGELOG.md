@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.46] - 2026-12-28
+
+### Doku & Rechtstexte (deutsch + englisch synchron)
+- **Impressum:** Open-Source-Status korrigiert — der Quellcode ist öffentlich unter github.com/5loxq/kikobold (MIT-Lizenz); Anbieter-/Lizenzaufzählung um Google (Gemma) und das Bildmodell LCM DreamShaper v7 (CreativeML Open RAIL-M) ergänzt.
+- **Datenschutzerklärung:** Stand auf Dezember 2026 aktualisiert; neuer Abschnitt „Spracheingabe“ — die Diktierfunktion nutzt die Browser-Spracherkennung, die Audio an den Hersteller (Google/Microsoft/Apple) sendet; Rechtsgrundlage Einwilligung. Modell-Anbieter und Lizenzen vollständig genannt.
+- **Hilfe-Seite:** aktuelle Modell-Namen (Gemma 4 E2B/Qwen 3.5 statt Gemma 2/Qwen 2), Bildverständnis der multimodalen Modelle (LFM 2.5 1.6B, Gemma 4 E2B), korrektes Verlaufs-Modell (12.000-Zeichen-Budget statt „letzte 10 Nachrichten“).
+- **Import-Beschreibung** (Daten- und Hilfe-Seite): Chats mit bereits vorhandener ID bekommen beim Import automatisch eine frische ID — der bisherige Text („Chats werden überschrieben“) beschrieb das Verhalten vor v4.3.45.
+- **Roadmap:** bereits ausgelieferte Punkte entfernt (Chat-Zusammenfassung, Markdown-Export, dauerhaftes Gedächtnis, Chats teilen) — sie stehen nur noch im Changelog.
+- **Gemma-Karte:** einheitliche Download-Größe (3,1 GB plus ~1 GB Vision-Datei; vorher „3,3 GB“).
+- **FAQ:** Modell-Frage um die Original-Quellen (huggingface.co) ergänzt.
+- **Changelog-Seite:** Link auf die vollständige Historie (CHANGELOG.md auf GitHub) ergänzt.
+
+### Technisch / Repo-Hygiene
+- **E2E-Tageslauf (04:00 UTC)** wieder aktiviert (war seit 24.10.2026 wegen erschöpftem Actions-Kontingent deaktiviert; Kommentar aktualisiert).
+- **CI:** Trigger auf den nie existierenden Branch `develop` entfernt.
+- **deploy.sh:** Server-Host, -Benutzer und Keychain-Account nicht mehr im Skript hartcodiert — kommen aus Umgebungsvariablen bzw. `.env` (gitignored); `.env.example` ergänzt, README-Abschnitt „Deployment“ ergänzt/aktualisiert.
+- **README:** Modell-Tabelle mit der App synchronisiert (Gemma 4 E2B: Größe 3,1 GB/„multimodal, Gratis-Variante von Google“; LFM 2.5 350M: 219 MB).
+- **security.txt:** Expires von 2027-10-30 auf 2028-10-30 verlängert.
+- **E2E-Test:** Kommentar-Korrektur (e2e-test.mjs, dev-Port 5173).
+
 ## [4.3.45] - 2026-11-21
 
 ### Neu

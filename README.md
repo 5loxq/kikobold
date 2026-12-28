@@ -33,11 +33,11 @@ Live-Demo: **https://kikobold.net**
 | Modell | Wofür | Größe | Engine |
 |---|---|---|---|
 | **[LFM 2.5 1.6B](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF)** (empfohlen) | Allzweckmodell für Alltag, Wissen und Texte — Fragen, Zusammenfassungen, Übersetzungen. Mit Bildverstehen (Vision). Läuft in jedem Browser, auch ohne WebGPU | 664 MB | WASM (wllama) |
-| **[LFM 2.5 350M](https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF)** | Schnellstes Modell, ideal für ältere Geräte und kurze Fragen | 210 MB | WASM (wllama) |
+| **[LFM 2.5 350M](https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF)** | Schnellstes Modell, ideal für ältere Geräte und kurze Fragen | 219 MB | WASM (wllama) |
 | **[Qwen 3.5 2B](https://huggingface.co/mlc-ai/Qwen3.5-2B-q4f16_1-MLC)** (empfohlen) | Stärkstes Modell: längere Texte, beste Qualität, denkmodus | 1 GB | WebGPU (WebLLM) |
 | **[Qwen 3 1.7B](https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC)** | Mathe- und Logik-Spezialist mit sichtbarem Gedankengang | 939 MB | WebGPU (WebLLM) |
 | **[Qwen 3 0.6B](https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f16_1-MLC)** | Kurze Fragen, schnelle Antworten — ideal zum Ausprobieren | 335 MB | WebGPU (WebLLM) |
-| **[Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf)** | Kompaktes Allzweckmodell | — | WASM (wllama) |
+| **[Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf)** | Multimodales Modell von Google (Apache-2.0, QAT): versteht Text und Bilder. Größtes Modell im Angebot — braucht viel RAM und Geduld, auf Mobilgeräten nicht empfohlen | 3,1 GB (+ ~1 GB Vision-Datei) | WASM (wllama) |
 | **[LCM DreamShaper v7](https://huggingface.co/aislamov/lcm-dreamshaper-v7-onnx)** | Bildgenerierung aus Textbeschreibungen (im Chat über das 🎨 Bilder-Menü, Alpha; lädt beim ersten Start automatisch) | ~2 GB | ONNX |
 
 - Beim ersten Auswählen wird gefragt, ob der Download starten soll (mit Größenangabe).
@@ -70,11 +70,19 @@ Secure Context).
 ### Ein Befehl: `npm run deploy`
 
 Baut die App und lädt `dist/` per SFTP auf den Webspace (Modelle ausgenommen,
-`--ignore-time` spart Upload-Zeit). Das SFTP-Passwort liegt im macOS-Keychain
-(Service `webgui-deploy`, Account `rrbitr_1`) — nie im Klartext im Projekt:
+`--ignore-time` spart Upload-Zeit). Server-Host, SFTP-Benutzer und der
+Keychain-Eintrag für das Passwort stehen **nicht im Skript**, sondern in
+Umgebungsvariablen bzw. `.env` (gitignored, Vorlage: `.env.example`):
 
 ```bash
-security add-generic-password -s webgui-deploy -a rrbitr_1 -w '<PASSWORT>'
+cp .env.example .env        # dann DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEYCHAIN_ACCOUNT eintragen
+npm run deploy
+```
+
+Das SFTP-Passwort liegt im macOS-Keychain — nie im Klartext im Projekt:
+
+```bash
+security add-generic-password -s "$DEPLOY_KEYCHAIN_SERVICE" -a "$DEPLOY_KEYCHAIN_ACCOUNT" -w '<PASSWORT>'
 ```
 
 ### Sync-Workflow (Git + GitHub)
