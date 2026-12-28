@@ -261,6 +261,9 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4348": {
+      "item1": "Self-hosting completed: the Qwen models' WebLLM engine libraries now also load from this site's own webspace - model downloads no longer leave Germany (except in the fallback error case)."
+    },
     "v4347": {
       "item1": "Self-hosting: the Qwen models now download from this site's own (German) webspace instead of the HuggingFace fallback - downloads now match what the privacy policy describes."
     },

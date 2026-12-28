@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.48] - 2026-12-28
+
+### Self-Hosting
+- **WebLLM-Model-Bibliotheken (model_lib, je ~6 MB) jetzt ebenfalls vom eigenen Webspace:** WebLLM lädt pro MLC-Modell eine passende WASM-Engine-Bibliothek, bisher von raw.githubusercontent.com. Die drei Qwen-Bibliotheken liegen jetzt unter `/models/webllm-libs/` auf dem eigenen Webspace; die App überschreibt die URL beim Selbsthosting passend zur installierten web-llm-Version (0.2.84). Ist unsere Kopie nicht vorhanden (z. B. nach einem web-llm-Upgrade mit neuem Bibliotheksnamen), lädt die App automatisch weiter über den GitHub-Fallback - danach die neue Datei auf den Webspace spiegeln. Damit laden die Qwen-Modelle **vollständig** (Gewichte und Engine-Bibliothek) vom eigenen deutschen Webspace.
+
 ## [4.3.47] - 2026-12-28
 
 ### Server / Self-Hosting
