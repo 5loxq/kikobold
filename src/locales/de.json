@@ -261,6 +261,9 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4347": {
+      "item1": "Self-Hosting: Die Qwen-Modelle laden jetzt vom eigenen (deutschen) Webspace statt über den HuggingFace-Fallback - Downloads wie in der Datenschutzerklärung beschrieben."
+    },
     "v4346": {
       "item1": "Impressum & Datenschutz aktualisiert: Open-Source-Status (github.com/5loxq/kikobold, MIT) jetzt korrent angegeben, alle Modell-Anbieter und Lizenzen genannt, neuer Abschnitt zur Browser-Spracherkennung (läuft nicht lokal) in der Datenschutzerklärung.",
       "item2": "Hilfe-Seite auf den aktuellen Stand gebracht: aktuelle Modell-Namen (Gemma 4, Qwen 3.5), Bildverständnis der multimodalen Modelle, korrekte Beschreibung des Verlaufs-Kontexts (Zeichen-Budget) und des Imports (neue IDs statt Überschreiben).",

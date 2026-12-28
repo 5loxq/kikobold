@@ -261,6 +261,9 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4347": {
+      "item1": "Self-hosting: the Qwen models now download from this site's own (German) webspace instead of the HuggingFace fallback - downloads now match what the privacy policy describes."
+    },
     "v4346": {
       "item1": "Imprint & privacy policy updated: open-source status (github.com/5loxq/kikobold, MIT) now stated correctly, all model providers and licenses named, new section on browser speech recognition (does not run locally) added to the privacy policy.",
       "item2": "Help page brought up to date: current model names (Gemma 4, Qwen 3.5), image understanding of the multimodal models, correct description of the history context (character budget) and of the import (fresh IDs instead of overwriting).",

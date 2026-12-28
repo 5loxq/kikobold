@@ -91,6 +91,11 @@ Struktur auf dem Webspace:
 ```
 
 - Pfade stehen in `src/services/models/model-registry.ts` (`selfHostedPath`).
+- **Pfad-Mapping:** WebLLM hängt an `selfHostedPath` das HuggingFace-Suffix
+  `/resolve/main/<Datei>` an. Da die Ordner auf dem Webspace **flach** liegen,
+  mappt die `.htaccess` `/models/<repo>/resolve/main/<Datei>` intern auf
+  `/models/<repo>/<Datei>` um. Ohne diese Regel laden die Qwen-Modelle
+  über den HuggingFace-Fallback statt vom eigenen Webspace.
 - Fehlt eine Datei, greift automatisch der HuggingFace-Fallback.
 - Die `.htaccess` setzt die nötigen Header: Range-Requests, COOP/COEP für
   Multi-Threading, korrekter WASM-MIME-Type, SPA-Fallback; `sw.js` wird mit

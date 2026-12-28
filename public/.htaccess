@@ -62,6 +62,21 @@
   RewriteRule ^(.*)$ https://www.kikobold.net/$1 [R=301,L]
 </IfModule>
 
+# WebLLM builds model file URLs with the HuggingFace path convention:
+#   <selfHostedPath>/resolve/main/<file>
+# Our self-hosted MLC folders (Qwen3.5-2B, Qwen3-1.7B, Qwen3-0.6B) are laid
+# out FLAT on this webspace (see KIKOBOLD.md section 5), so the suffix is
+# rewritten away before the request hits the filesystem. Without this rule
+# every Qwen file request 404s and the app falls back to the HuggingFace CDN
+# in the USA; with it the weights load from this (German) webspace.
+# A missing file re-enters the rewrite rounds normally and still ends up as
+# a real 404 (paths with extensions never hit the SPA fallback).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^models/([^/]+)/resolve/main/(.+)$ models/$1/$2 [L]
+</IfModule>
+
 # SPA fallback: let the app handle all routes.
 # Real files/dirs are served as-is; everything else gets the app shell —
 # but only for extension-less paths. Paths that look like files

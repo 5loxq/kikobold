@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.47] - 2026-12-28
+
+### Server / Self-Hosting
+- **Qwen-Modelle laden jetzt vom eigenen Webspace statt vom HuggingFace-Fallback:** WebLLM hängt beim Selbsthosting das HuggingFace-Suffix `/resolve/main/<Datei>` an die URL an, während die MLC-Ordner auf dem Webspace flach liegen — jede Qwen-Datei lief deshalb auf 404 und wurde über den HuggingFace-CDN (USA) nachgeladen. Die `.htaccess` mappt das Suffix jetzt intern auf die flachen Pfade um (kein App-Update nötig, Version 4.3.47 nur für den Changelog-Eintrag). Datenschutz-Rechnung stimmt wieder: Modell-Downloads vorrangig vom eigenen (deutschen) Webspace wie in der Datenschutzerklärung beschrieben. KIKOBOLD.md Abschnitt 5 dokumentiert das Pfad-Mapping.
+
 ## [4.3.46] - 2026-12-28
 
 ### Doku & Rechtstexte (deutsch + englisch synchron)
