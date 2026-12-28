@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.50] - 2026-12-28
+
+### Neu („Suche & Palette“)
+- **Befehlspalette (Strg+K bzw. Cmd+K):** Ein Eingabefeld für alles: unscharfe Suche (fuzzy) über Aktionen, Ansichten, Chats und Modelle - Chats öffnen direkt, Modelle wechseln mit denselben Download-Bestätigungen wie im Chat-Kopf, Ansichten/Einstellungen (Tabs) anspringen, neuer Chat starten. ↑↓ wählt, Enter führt aus, Esc schließt; Fokus-Falle wie bei den anderen Dialogen (aria-modal, useFocusTrap).
+- **Globale Suche über alle Chats:** Ab zwei Zeichen durchsucht die Palette Chat-Titel und den Inhalt aller Nachrichten (ChatStorage.getAllChats on demand - laut Planung genügt die Includes-Suche bei < 1.000 Chats locker) und listet Treffer mit Chat-Name + Textausschnitt. Ein Klick springt zum Chat und öffnet dort die Chat-Suche mit demselben Suchbegriff vorausgefüllt - die Treffer stehen sofort im Kontext.
+- **Strg+K neu belegt:** Öffnet jetzt die Befehlspalette statt der Chat-Suche (damit ist der offene 104-Rest erledigt). Die Chat-Suche bleibt über die Lupe 🔍 in der Chat-Kopfzeile erreichbar; Shortcut-Übersicht (?) und Hilfe-Seite entsprechend aktualisiert, E2E-Smoketest „Ctrl+K öffnet die Palette“ ergänzt.
+
 ## [4.3.49] - 2026-12-28
 
 ### Neu („Chat-Komfort II“)

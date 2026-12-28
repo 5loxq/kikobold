@@ -71,7 +71,19 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 
-  // 3c) Drop zone: a synthetic drop on the composer attaches a .txt file
+  // 3c) Command palette (v4.3.50): Ctrl+K must open the palette, and the
+  // palette must offer actions, chats and models in one dialog
+  await page.keyboard.press('Control+k');
+  await page.waitForTimeout(500);
+  const paletteLabel = await page.evaluate(() => document.querySelector('[role="dialog"]')?.getAttribute('aria-label') || '');
+  ok('Ctrl+K opens the command palette', /Befehlspalette|Command palette/i.test(paletteLabel));
+  const paletteBody = await page.evaluate(() => document.querySelector('[role="dialog"]')?.textContent ?? '');
+  ok('Palette lists actions, chats and models',
+    /Aktionen|Actions/i.test(paletteBody) && /Chats/.test(paletteBody) && /Modelle|Models/i.test(paletteBody));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+
+  // 3d) Drop zone: a synthetic drop on the composer attaches a .txt file
   // (v4.3.49 - same pipeline as the paperclip button)
   await page.evaluate(() => {
     const dt = new DataTransfer();

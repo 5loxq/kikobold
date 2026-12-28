@@ -170,6 +170,9 @@ aktiven Profils.
 
 Die vollständige Versionshistorie steht in [CHANGELOG.md](CHANGELOG.md). Die wichtigsten Etappen:
 
+### 4.3.50 (2026-12-28)
+- „Suche & Palette“: Befehlspalette über Strg/Cmd+K (unscharfe Suche über Aktionen, Ansichten, Chats und Modelle) und globale Volltextsuche über alle Chats (Chat-Name + Textausschnitt, ein Klick springt zum Chat und füllt die Chat-Suche vor); die Chat-Suche bleibt über 🔍 erreichbar
+
 ### 4.3.49 (2026-12-28)
 - „Chat-Komfort II“: Absturz-Banner mit Ein-Klick-Neu-Generierung (Chat endet mit unbeantworteter Frage), Assistenten-Antworten anpinnen (Schnellzugriff am Chat-Anfang), Strg/Cmd+Shift+N für einen neuen Chat, Drag & Drop von Dateien auf das Eingabefeld
 

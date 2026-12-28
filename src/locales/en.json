@@ -266,6 +266,11 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4350": {
+      "item1": "Ctrl+K (or Cmd+K) opens the new command palette: actions, views, chats and models with fuzzy search - one input for everything.",
+      "item2": "Global search across all chats: the palette searches chat names and the content of all messages and shows a text snippet. One click jumps to the chat and pre-fills its search.",
+      "item3": "The chat search is still available via the magnifier 🔍 in the chat header - Ctrl+K now belongs to the palette."
+    },
     "v4349": {
       "item1": "Crash recovery: when a chat ends with an unanswered question (e.g. after a crash), reopening it offers a banner with one-click regeneration.",
       "item2": "Pin messages: assistant answers can be pinned with the pin button - pinned answers appear at the top of the chat as quick access.",
@@ -558,7 +563,8 @@
     "tip4": "If an answer is nonsense: rephrase the question or start a new chat",
     "shortcutsTitle": "Keyboard shortcuts",
     "shortcutsIntro": "These shortcuts save you trips to the mouse:",
-    "shortcutSearch": "Ctrl+K / Cmd+K: open and close the chat search",
+    "shortcutSearch": "Ctrl+K / Cmd+K: open and close the command palette and the global search across all chats",
+    "shortcutChatSearch": "🔍 in the chat header: open and close the search in the current chat",
     "shortcutNewChat": "Ctrl+Shift+N / Cmd+Shift+N: start a new chat",
     "shortcutCancel": "Esc: cancel the running generation (and close open popups)",
     "shortcutSend": "Enter: send message",
@@ -848,6 +854,17 @@
     "shortcutCopy": "C: copy the focused message",
     "shortcutDialog": "?: open this overview",
     "shortcutClearFocus": "Esc: clear the message focus"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search or type a command ...",
+    "sectionActions": "Actions",
+    "sectionViews": "Views",
+    "sectionChats": "Chats",
+    "sectionModels": "Models",
+    "noResults": "No results",
+    "hint": "↑↓ select · Enter run · Esc close",
+    "newChat": "New chat"
   },
   "privacy": {
     "title": "Privacy Policy",

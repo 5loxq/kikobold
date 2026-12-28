@@ -5,6 +5,7 @@ import { ChatWindow } from '../Chat/ChatWindow';
 import { hasSeenWelcome, markWelcomeSeen, WelcomeScreen } from './WelcomeScreen';
 import { GuidedTour, hasSeenTour, resetTourSeen } from './GuidedTour';
 import { ALL_WHATS_NEW_ENTRIES, WhatsNewDialog } from './WhatsNewDialog';
+import { CommandPalette } from './CommandPalette';
 import { acknowledgeWhatsNew, getLastSeenVersion, getWhatsNewSince, setLastSeenVersion, type WhatsNewEntry } from '../../services/whats-new';
 const ProfileManager = lazy(() => import('../Profiles/ProfileManager').then(m => ({ default: m.ProfileManager })));
 const HelpPage = lazy(() => import('../Help/HelpPage').then(m => ({ default: m.HelpPage })));
@@ -143,6 +144,14 @@ export const MainLayout: FC = () => {
   const [pendingModelId, setPendingModelId] = useState<string | null>(null);
   // "What's new" entries to show (auto on version change, or opened from help)
   const [whatsNewEntries, setWhatsNewEntries] = useState<WhatsNewEntry[]>([]);
+  // Command palette (v4.3.50, features 84/105): opens with Ctrl/Cmd+K,
+  // fuzzy-searches actions, views, chats and models, and is the entry to
+  // the global search over all chat content.
+  const [isPaletteOpen, setPaletteOpen] = useState(false);
+  // Pre-fills the in-chat search when the palette jumps to a global search
+  // hit - a fresh object per jump (`seq` distinguishes repeated queries).
+  const [searchJump, setSearchJump] = useState<{ query: string; seq: number } | null>(null);
+  const searchJumpSeqRef = useRef(0);
   // While a modal dialog is open (welcome, tour, what's new) the app content
   // becomes inert: focus, screen readers and clicks cannot reach the covered
   // elements anymore (WCAG 2.4.11 - focus not obscured). The <main> element
@@ -359,6 +368,21 @@ export const MainLayout: FC = () => {
     return (): void => window.removeEventListener('keydown', onKeyDown);
   }, [handleNewChat]);
 
+  // Keyboard shortcut (v4.3.50): Ctrl/Cmd+K opens the command palette from
+  // anywhere in the app - the entry to actions, the model switch and the
+  // global chat search. While an intro modal (welcome, guided tour, what's
+  // new) is up, the palette stays closed: those come first.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !modalOpen) {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return (): void => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
+
   const handleSelectChat = async (selectedChat: ChatMetadata): Promise<void> => {
     try {
       if (!selectedChat?.id) {
@@ -375,6 +399,27 @@ export const MainLayout: FC = () => {
       setLocalError(err instanceof Error ? err.message : 'Failed to select chat');
     }
   };
+
+  // Palette (v4.3.50): open a chat picked in the command palette. Content
+  // hits from the global search pass their query along - the in-chat search
+  // of the opened chat starts pre-filled so the match is visible in context
+  // (see the searchJump prop of ChatWindow).
+  const handleOpenChatFromPalette = useCallback(async (chatId: string, query: string | null): Promise<void> => {
+    try {
+      setLocalError(null);
+      if (chat?.id !== chatId) {
+        await loadChat(chatId);
+      }
+      setActiveTab('chat');
+      if (query) {
+        searchJumpSeqRef.current += 1;
+        setSearchJump({ query, seq: searchJumpSeqRef.current });
+      }
+    } catch (err) {
+      logError('Failed to select chat:', err);
+      setLocalError(err instanceof Error ? err.message : 'Failed to select chat');
+    }
+  }, [chat?.id, loadChat]);
 
   const handleSendMessageWithDocuments = async (message: string, attachments: DocumentAttachment[]): Promise<void> => {
     await handleSendMessage(message, attachments);
@@ -1075,6 +1120,8 @@ export const MainLayout: FC = () => {
             textScale={settings.textScale}
             onTextScaleChange={(scale) => handleSettingsChange({ ...settings, textScale: scale })}
             speechRate={settings.speechRate}
+            paletteOpen={isPaletteOpen}
+            searchJump={searchJump}
           />
         )}
 
@@ -1224,6 +1271,32 @@ export const MainLayout: FC = () => {
           Waits for the initial chat so the tour targets exist. */}
       {welcomeDone && !tourDone && chat && (
         <GuidedTour onComplete={handleTourComplete} />
+      )}
+
+      {/* Command palette (v4.3.50): Ctrl/Cmd+K - actions, views, chats and
+          models, plus the global search over all chats */}
+      {isPaletteOpen && (
+        <CommandPalette
+          chats={chats}
+          onClose={() => setPaletteOpen(false)}
+          onNewChat={() => {
+            setPaletteOpen(false);
+            void handleNewChat();
+          }}
+          onOpenChat={(chatId, query) => {
+            setPaletteOpen(false);
+            void handleOpenChatFromPalette(chatId, query);
+          }}
+          onSelectModel={(modelId) => {
+            setPaletteOpen(false);
+            void handleModelSelect(modelId);
+          }}
+          onNavigate={(view) => {
+            setPaletteOpen(false);
+            setActiveTab(view);
+          }}
+          isModelDownloaded={isModelDownloaded}
+        />
       )}
 
       {/* "What's new" summary for returning users (or opened from the help page) */}

@@ -60,6 +60,14 @@ interface ChatWindowProps {
   onTextScaleChange?: (scale: TextScale) => void;
   /** Speech rate for the per-message read-aloud button (0.5 - 1.5) */
   speechRate?: number;
+  /** v4.3.50: the command palette is currently open - while it is up,
+   *  window-level shortcuts (e.g. the ? shortcut overview) must not spawn
+   *  further dialogs on top of it. */
+  paletteOpen?: boolean;
+  /** v4.3.50: jump signal from the palette's global chat search - opens the
+   *  in-chat search pre-filled with the given query (a fresh object per
+   *  click so the effect re-runs even for repeated identical queries). */
+  searchJump?: { query: string; seq: number } | null;
 }
 
 // The model dropdown, shared between the chat header and the welcome
@@ -127,6 +135,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   textScale = 'standard',
   onTextScaleChange,
   speechRate = 1,
+  paletteOpen = false,
+  searchJump = null,
 }) => {
   const { t, i18n } = useTranslation();
   const [selectedModelId, setSelectedModelId] = useState<string>(_activeModel?.id ?? '');
@@ -253,24 +263,28 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     prevActiveModelIdRef.current = currentId ?? null;
   }, [_activeModel?.id]);
 
-  // Keyboard shortcut: Ctrl/Cmd+K opens and closes the chat search
+  // v4.3.50: Ctrl/Cmd+K no longer toggles the in-chat search - it opens
+  // the command palette in MainLayout, which carries the GLOBAL search
+  // over all chats. The in-chat search stays reachable via the 🔍 button
+  // in the header (and via palette jumps):
+
+  // A global search hit in the palette jumps to its chat and hands the
+  // query over: the in-chat search opens pre-filled, so the matches are
+  // visible in context right away. Every jump is a fresh object (`seq`),
+  // so the same query can jump twice in a row.
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return (): void => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    if (searchJump) {
+      setSearchQuery(searchJump.query);
+      setIsSearchOpen(true);
+    }
+  }, [searchJump]);
 
   // Keyboard message navigation: J/K move the focus between messages, C
   // copies the focused one, ? opens the shortcut overview, Esc clears the
   // focus (and closes the text size popover). Ignored while typing.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (showShortcuts) {
+      if (showShortcuts || paletteOpen) {
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -321,7 +335,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return (): void => window.removeEventListener('keydown', onKeyDown);
-  }, [showShortcuts, focusedMessageIndex, visibleMessages, t]);
+  }, [showShortcuts, paletteOpen, focusedMessageIndex, visibleMessages, t]);
 
   // Keep the keyboard-focused message in view
   useEffect(() => {
@@ -694,8 +708,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('chat.searchPlaceholder')}
-              // Deliberate: Ctrl/Cmd+K opens the search - the focus belongs
-              // here, otherwise the shortcut needs a second Tab to work.
+              // Deliberate: opened via the 🔍 button or a palette jump, the
+              // focus belongs here right away - otherwise the query needs a
+              // second Tab before it can be refined.
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
               aria-label={t('chat.searchInChat')}
