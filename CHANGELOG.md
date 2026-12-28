@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.51] - 2026-12-28
+
+### Roadmap erneuert (Konvention seit v4.3.46)
+- **Ausgeliefertes gestrichen:** „Globale Suche über alle Chats“ (seit v4.3.50 live) verschwindet von der Roadmap - sie steht nur noch im Changelog.
+- **Neue geplante Richtungen:** Chat-Verzweigungen (81), lokale Spracherkennung via Whisper statt Browser-Hersteller-Cloud (83), Wissensspeicher/RAG als große Variante der Dokument-Fragen (87), komplettes Backup inklusive heruntergeladener Modelle (96) und native iOS-App via Tauri (111). Zwei neue Roadmap-Kategorien („Daten & Backup“, „Plattformen“); Texte de+en synchron.
+- E2E um einen Roadmap-Inhalts-Check ergänzt (ausgelieferte Globale Suche weg, neue Richtungen sichtbar).
+
 ## [4.3.50] - 2026-12-28
 
 ### Neu („Suche & Palette“)
