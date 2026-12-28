@@ -302,6 +302,102 @@ export const InputBox: React.FC<InputBoxProps> = ({
     }
   };
 
+  // ---- Drag & drop attach (v4.3.49) ----
+  // The composer area is a drop zone; dropped files run through the SAME
+  // pipeline as the paperclip and image buttons (isAllowedDocument /
+  // isAllowedImage, MAX_FILE_SIZE, MAX_ATTACHMENTS). Replaces the old
+  // FileDropWarning overlay ("drop not supported"); its window-level
+  // preventDefault stays (below), so a file dropped outside the composer
+  // still never makes the browser navigate to it.
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const hasDragFiles = (e: React.DragEvent): boolean =>
+    Array.from(e.dataTransfer?.types ?? []).includes('Files');
+
+  const handleDragOver = (e: React.DragEvent): void => {
+    if (!hasDragFiles(e)) {return;}
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent): void => {
+    if (!hasDragFiles(e)) {return;}
+    // dragenter/dragleave fire for every child element; only clear the
+    // highlight when the cursor really left the container.
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent): void => {
+    if (!hasDragFiles(e)) {return;}
+    e.preventDefault();
+    setIsDragOver(false);
+    void handleFilesDropped(Array.from(e.dataTransfer?.files ?? []));
+  };
+
+  // A file dropped anywhere in the window must not be opened by the
+  // browser (previous behavior of FileDropWarning, kept here without the
+  // warning overlay - attaching happens only in the composer container).
+  useEffect(() => {
+    const onWindowDragOver = (e: DragEvent): void => {
+      if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) {
+        e.preventDefault();
+      }
+    };
+    const onWindowDrop = (e: DragEvent): void => {
+      if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('dragover', onWindowDragOver);
+    window.addEventListener('drop', onWindowDrop);
+    return (): void => {
+      window.removeEventListener('dragover', onWindowDragOver);
+      window.removeEventListener('drop', onWindowDrop);
+    };
+  }, []);
+
+  // Route dropped files into the attachment pipeline - 1:1 the logic of
+  // handleFileSelect/handleImageSelect, unified because a drop can carry
+  // a mix of documents and images at once.
+  const handleFilesDropped = async (files: File[]): Promise<void> => {
+    if (files.length === 0) {return;}
+    setIsAttaching(true);
+    try {
+      const acceptedDocs: DocumentAttachment[] = [];
+      const acceptedImages: ImageAttachment[] = [];
+      for (const file of files) {
+        // Images only attach while the active model understands them (the
+        // image button is equally hidden for text-only models).
+        if (isAllowedImage(file) && supportsImageInput && onSendMessageWithImages) {
+          if (images.length + acceptedImages.length >= ATTACHMENT_LIMITS.MAX_ATTACHMENTS) {continue;}
+          acceptedImages.push(await createImageAttachment(file));
+        } else if (isAllowedDocument(file)) {
+          if (documents.length + acceptedDocs.length >= ATTACHMENT_LIMITS.MAX_ATTACHMENTS) {continue;}
+          acceptedDocs.push(await createDocumentAttachment(file));
+        }
+      }
+      if (acceptedDocs.length > 0) {
+        setDocuments((prev) => [...prev, ...acceptedDocs].slice(0, ATTACHMENT_LIMITS.MAX_ATTACHMENTS));
+      }
+      if (acceptedImages.length > 0) {
+        // Cap the total like handleImageSelect and release the preview
+        // URLs of anything dropped by the cap.
+        setImages((prev) => {
+          const combined = [...prev, ...acceptedImages];
+          const kept = combined.slice(0, ATTACHMENT_LIMITS.MAX_ATTACHMENTS);
+          for (const dropped of combined.slice(kept.length)) {
+            URL.revokeObjectURL(dropped.previewUrl);
+          }
+          return kept;
+        });
+      }
+    } finally {
+      setIsAttaching(false);
+    }
+  };
+
   const startListening = async (): Promise<void> => {
     try {
       // Check if SpeechRecognition is available
@@ -538,7 +634,12 @@ export const InputBox: React.FC<InputBoxProps> = ({
   }, [isLoading, isModelLoaded]);
 
   return (
-    <div className="px-4 pt-3 safe-bottom bg-transparent">
+    <div
+      className="px-4 pt-3 safe-bottom bg-transparent"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {!isModelLoaded && (
         <div className="mb-3 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-2xl text-sm text-amber-800 dark:text-amber-400">
           <div className="flex items-center gap-2">
@@ -611,6 +712,11 @@ export const InputBox: React.FC<InputBoxProps> = ({
       {isAttaching && (
         <div className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">📎 {t('chat.attaching')}</div>
       )}
+      {isDragOver && (
+        <div className="mb-3 text-sm font-medium text-indigo-600 dark:text-indigo-300">
+          📎 {t('attachments.dropHint')}
+        </div>
+      )}
 
       {/* Unified composer: textarea + actions inside one capsule */}
       <div className="relative max-w-3xl mx-auto w-full" data-tour="message-input">
@@ -656,10 +762,12 @@ export const InputBox: React.FC<InputBoxProps> = ({
         )}
         <div
           className={`rounded-3xl border shadow-lg shadow-zinc-900/5 dark:shadow-black/20 bg-white dark:bg-zinc-900 transition-all duration-200 ${
-            isLoading || !isModelLoaded
-              ? 'border-zinc-200 dark:border-zinc-800 opacity-80'
-              : 'border-zinc-500 focus-within:border-indigo-400 dark:focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10'
-          }`}
+            isDragOver
+              ? 'border-indigo-500 dark:border-indigo-400 ring-4 ring-indigo-500/20'
+              : isLoading || !isModelLoaded
+                ? 'border-zinc-200 dark:border-zinc-800 opacity-80'
+                : 'border-zinc-500 focus-within:border-indigo-400 dark:focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10'
+          }}`}
         >
           <textarea
             ref={textareaRef}

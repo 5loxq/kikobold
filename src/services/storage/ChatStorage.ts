@@ -438,6 +438,70 @@ export const appendMessages = async (chatId: string, newMessages: Message[]): Pr
   });
 };
 
+/**
+ * Set the pinned flag of ONE message (assistant quick access at the chat
+ * start, v4.3.49). Read-modify-write inside ONE transaction, like
+ * appendMessages/updateChatMetadata: a get/put pair across two transactions
+ * could lose a message written in between. The pinned flag is a plain
+ * message field - extra fields survive the IndexedDB round-trip (same as
+ * `stats` since v4.3.44), so the object stores and indexes are unchanged
+ * and no DB_VERSION bump / migration is needed.
+ */
+export const setMessagePinned = async (
+  chatId: string,
+  messageId: string,
+  pinned: boolean
+): Promise<Chat> => {
+  await initChatDB();
+  if (!db) {throw new Error('Database not initialized');}
+  const database = db;
+
+  if (typeof chatId !== 'string' || chatId.trim().length === 0) {
+    throw new Error('Invalid chat ID');
+  }
+  if (typeof messageId !== 'string' || messageId.trim().length === 0) {
+    throw new Error('Invalid message ID');
+  }
+
+  return new Promise((resolve, reject) => {
+    try {
+      const transaction = database.transaction([STORE_NAME], 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      const getRequest = store.get(chatId);
+
+      getRequest.onerror = (): void => {
+        logError('Failed to get chat for pin update:', getRequest.error);
+        reject(getRequest.error ?? new Error('Failed to update message pin'));
+      };
+
+      getRequest.onsuccess = (): void => {
+        const chat = getRequest.result;
+        if (!chat || !validateChat(chat)) {
+          reject(new Error('Chat not found'));
+          return;
+        }
+        const message = chat.messages.find((m) => m.id === messageId);
+        if (!message || !validateMessage(message)) {
+          reject(new Error('Message not found'));
+          return;
+        }
+        message.pinned = pinned;
+        chat.updatedAt = Date.now();
+
+        const putRequest = store.put(chat);
+        putRequest.onerror = (): void => {
+          logError('Failed to update message pin:', putRequest.error);
+          reject(putRequest.error ?? new Error('Failed to update message pin'));
+        };
+        putRequest.onsuccess = (): void => resolve(chat as Chat);
+      };
+    } catch (error) {
+      logError('Error updating message pin:', error);
+      reject(error);
+    }
+  });
+};
+
 // Default title for new chats; also used to detect "not yet renamed" chats
 export const DEFAULT_CHAT_TITLE = 'New Chat';
 

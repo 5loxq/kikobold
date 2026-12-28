@@ -63,6 +63,26 @@ try {
   const dlgGone = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
   ok('Onboarding dismissed', dlgGone);
 
+  // 3b) Shortcut overview lists the new-chat shortcut (v4.3.49)
+  await page.keyboard.press('?');
+  await page.waitForTimeout(500);
+  const shortcutsTxt = await page.evaluate(() => document.querySelector('[role="dialog"]')?.textContent ?? '');
+  ok('Shortcuts dialog lists new-chat shortcut', /Strg\+Shift\+N|Ctrl\+Shift\+N/i.test(shortcutsTxt));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+
+  // 3c) Drop zone: a synthetic drop on the composer attaches a .txt file
+  // (v4.3.49 - same pipeline as the paperclip button)
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['hello attachment'], 'e2e-drop-test.txt', { type: 'text/plain' }));
+    const target = document.querySelector('[data-tour="message-input"]') ?? document.body;
+    target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  });
+  await page.waitForTimeout(800);
+  const composerTxt = await page.evaluate(() => document.body.innerText.slice(0, 4000));
+  ok('Drop zone attaches dropped file', /e2e-drop-test\.txt/i.test(composerTxt));
+
   // 3) Sidebar pages
   const openSidebarEntry = async (label) => {
     try {

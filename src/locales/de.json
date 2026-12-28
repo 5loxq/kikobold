@@ -81,6 +81,12 @@
     "stop": "Stoppen",
     "copyMessage": "Nachricht kopieren",
     "copied": "Kopiert!",
+    "pinMessage": "Nachricht anpinnen",
+    "unpinMessage": "Anpinnen aufheben",
+    "pinnedSection": "Angepinnte Nachrichten",
+    "interruptedTitle": "Generierung wurde unterbrochen",
+    "interruptedText": "Die letzte Antwort ist nie angekommen (z. B. nach Absturz, Reload oder fehlgeschlagenem Versand). Ein Klick stellt die Frage erneut.",
+    "regenerate": "Neu generieren",
     "voiceInputTooltip": "Klicken um Sprachingabe zu starten/stoppen",
     "searchInChat": "Im Chat suchen",
     "thinkingProcess": "Gedankengang",
@@ -240,8 +246,7 @@
     "howToText": "Schreibe in deine Nachricht einfach @gefolgt vom Dateinamen - zum Beispiel \"Fasse @notizen kurz zusammen\". Die Endung kannst du weglassen (@notizen statt @notizen.txt). Pro Datei fließen maximal 4000 Zeichen in die Anfrage ein, insgesamt maximal 12000 - kürze große Dateien also auf das Wesentliche."
   },
   "attachments": {
-    "dropWarningTitle": "Drag & Drop wird nicht unterstützt",
-    "dropWarningText": "Dateien können hier nicht hineingezogen werden. Nutze stattdessen die Büroklammer (📎) neben dem Eingabefeld, um eine Datei anzuhängen."
+    "dropHint": "Dateien hier ablegen, um sie anzuhängen"
   },
   "contact": {
     "title": "Kontakt",
@@ -261,6 +266,12 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4349": {
+      "item1": "Absturz-Wiederherstellung: Endet ein Chat mit einer unbeantworteten Frage (z. B. nach einem Absturz), zeigt er beim Öffnen ein Banner mit Ein-Klick-Neu-Generierung.",
+      "item2": "Nachrichten anpinnen: Assistenten-Antworten lassen sich mit der Nadel anpinnen - angepinnte Antworten stehen am Chat-Anfang als Schnellzugriff.",
+      "item3": "Neues Tastenkürzel: Strg+Shift+N (bzw. Cmd+Shift+N) startet direkt einen neuen Chat.",
+      "item4": "Drag & Drop für Anhänge: Dateien lassen sich jetzt direkt auf das Eingabefeld ziehen - dieselben Formate und Limits wie bei der Büroklammer."
+    },
     "v4348": {
       "item1": "Self-Hosting komplett: Auch die WebLLM-Engine-Bibliotheken der Qwen-Modelle laden jetzt vom eigenen Webspace - Modell-Downloads verlassen Deutschland damit nicht mehr (außer im Fallback-Fehlerfall)."
     },
@@ -548,6 +559,7 @@
     "shortcutsTitle": "Tastatur-Shortcuts",
     "shortcutsIntro": "Diese Shortcuts ersparen dir Wege mit der Maus:",
     "shortcutSearch": "Strg+K bzw. Cmd+K: Chat-Suche öffnen und schließen",
+    "shortcutNewChat": "Strg+Shift+N bzw. Cmd+Shift+N: neuen Chat starten",
     "shortcutCancel": "Esc: laufende Generierung abbrechen (und offene Popups schließen)",
     "shortcutSend": "Enter: Nachricht senden",
     "shortcutNewline": "Shift+Enter: Zeilenumbruch einfügen",

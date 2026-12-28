@@ -170,6 +170,9 @@ aktiven Profils.
 
 Die vollständige Versionshistorie steht in [CHANGELOG.md](CHANGELOG.md). Die wichtigsten Etappen:
 
+### 4.3.49 (2026-12-28)
+- „Chat-Komfort II“: Absturz-Banner mit Ein-Klick-Neu-Generierung (Chat endet mit unbeantworteter Frage), Assistenten-Antworten anpinnen (Schnellzugriff am Chat-Anfang), Strg/Cmd+Shift+N für einen neuen Chat, Drag & Drop von Dateien auf das Eingabefeld
+
 ### 4.3.44 (2026-11-03)
 - Quick-Win-Runde: Live-Statistik pro Antwort (Token · Token/s · Dauer, mit der Nachricht persistiert), Chat-Zusammenfassung per geladenem Modell, Chat-Download als Markdown-Datei, Diagnose-Bericht in der Hilfe (Systeminfo + Log-Ring-Puffer, ohne Chat-Inhalte)
 - Privatsphäre-Hinweis vor der ersten Spracheingabe (Browser-Spracherkennung läuft nicht lokal)

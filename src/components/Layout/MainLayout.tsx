@@ -78,7 +78,7 @@ export const MainLayout: FC = () => {
     handleSettingsChange({ ...settings, theme: next ? 'dark' : 'light' });
   };
   const isOffline = useOfflineStatus();
-  const { chat, chats, loadChats, loadChat, createNewChat, deleteChat, addMessage, renameChat, moveChatToFolder } = useChat();
+  const { chat, chats, loadChats, loadChat, createNewChat, deleteChat, addMessage, renameChat, moveChatToFolder, toggleMessagePin } = useChat();
   // Chat folders (localStorage) - chats reference them via folderId
   const [folders, setFolders] = useState<ChatFolder[]>(() => getFolders());
   const handleCreateFolder = useCallback((name: string): ChatFolder => {
@@ -325,7 +325,10 @@ export const MainLayout: FC = () => {
 
   // Chat DB initialization and loading is now handled in useChat hook
 
-  const handleNewChat = async (): Promise<void> => {
+  // useCallback: the Ctrl/Cmd+Shift+N effect (below) depends on it - a
+  // plain function identity would change on every render and re-subscribe
+  // the listener each time.
+  const handleNewChat = useCallback(async (): Promise<void> => {
     try {
       if (!activeProfile) {
         throw new Error('No active profile selected');
@@ -341,7 +344,20 @@ export const MainLayout: FC = () => {
       // Show error to user
       setLocalError(err instanceof Error ? err.message : 'Failed to create new chat');
     }
-  };
+  }, [activeProfile, createNewChat]);
+
+  // Keyboard shortcut (v4.3.49): Ctrl/Cmd+Shift+N starts a new chat from
+  // anywhere in the app - complements Strg+K (search) and the ? overview.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        void handleNewChat();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return (): void => window.removeEventListener('keydown', onKeyDown);
+  }, [handleNewChat]);
 
   const handleSelectChat = async (selectedChat: ChatMetadata): Promise<void> => {
     try {
@@ -523,6 +539,92 @@ export const MainLayout: FC = () => {
     } catch (err) {
       logError('Failed to summarize chat:', err);
       setLocalError(err instanceof Error ? err.message : 'Failed to summarize chat');
+    } finally {
+      setStreamingMessage(null);
+    }
+  };
+
+  // Crash recovery (v4.3.49): the chat ends with a user message whose
+  // answer never arrived (app crash, reload or failed send - see the
+  // banner in ChatWindow). Re-run the generation for exactly that
+  // question WITHOUT adding the user message again (it is already
+  // persisted). Mirrors handleSendMessage; attachments of the original
+  // send are not persisted on the message and cannot be restored here.
+  const handleRegenerate = async (): Promise<void> => {
+    if (isGenerating) {
+      return;
+    }
+    try {
+      if (!chat) {
+        throw new Error('No active chat');
+      }
+
+      if (!activeProfile) {
+        throw new Error('No active profile selected');
+      }
+
+      if (!activeModel) {
+        throw new Error('No model selected');
+      }
+
+      const messages = chat.messages;
+      const last = messages[messages.length - 1];
+      // Optional chain: covers the missing-message case and the role check
+      // in one expression (undefined !== 'user' returns early as before).
+      if (last?.role !== 'user') {
+        // Nothing to regenerate (an answer has already arrived).
+        return;
+      }
+
+      setLocalError(null);
+      const chatId = chat.id;
+
+      // Same prompt assembly as handleSendMessage: memory block, profile
+      // system prompt, /no_think switch - and the history WITHOUT the last
+      // user message (it becomes the new prompt itself).
+      const memoryFieldLabels: Record<string, string> = {
+        name: t('memory.fieldName'),
+        work: t('memory.fieldWork'),
+        hobbies: t('memory.fieldHobbies'),
+        location: t('memory.fieldLocation'),
+      };
+      const memoryBlock = settings.memoryEnabled
+        ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels)
+        : null;
+      const systemPrompt = [memoryBlock, activeProfile.systemPrompt]
+        .filter(Boolean)
+        .join('\n\n');
+      const effectiveSystemPrompt = thinkingAvailable && !thinkingEnabled
+        ? [systemPrompt, '/no_think'].filter(Boolean).join('\n\n')
+        : systemPrompt;
+      const history = trimHistoryToCharBudget(
+        messages.slice(0, -1).slice(-10).map((m) => ({
+          role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+          content: stripHiddenPartsText(m.content),
+        })),
+        effectiveSystemPrompt,
+        last.content
+      );
+      setStreamingMessage('start');
+      const result = await generateStream(last.content, {
+        temperature: activeProfile.temperature,
+        top_p: activeProfile.topP,
+        max_tokens: activeProfile.maxTokens,
+        systemPrompt: effectiveSystemPrompt,
+        history,
+      });
+
+      if (result && result.trim().length > 0) {
+        const stats = getLastGenerationStats();
+        await addMessage('assistant', result, chatId, stats ?? undefined);
+
+        if (settings.autoSpeak) {
+          speakResponse(result);
+        }
+      }
+    } catch (err) {
+      logError('Failed to regenerate message:', err);
+      setLocalError(err instanceof Error ? err.message : 'Failed to regenerate message');
     } finally {
       setStreamingMessage(null);
     }
@@ -957,6 +1059,16 @@ export const MainLayout: FC = () => {
               // renameChat logs and re-throws DB errors; swallow them here
               // so a failed rename does not become an unhandled rejection.
               void renameChat(id, title).catch(() => undefined);
+            }}
+            onRegenerate={() => {
+              void handleRegenerate();
+            }}
+            onTogglePin={(messageId, pinned) => {
+              // ChatWindow renders the messages only for a non-null chat,
+              // but this prop is built here where chat can be null.
+              if (chat) {
+                void toggleMessagePin(chat.id, messageId, pinned).catch(() => undefined);
+              }
             }}
             memories={memories}
             library={libraryFiles}

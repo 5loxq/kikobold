@@ -293,6 +293,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ onNavigateBack, onRestartTou
           <ul className="space-y-1.5">
             {[
               t('help.shortcutSearch'),
+              t('help.shortcutNewChat'),
               t('help.shortcutCancel'),
               t('help.shortcutSend'),
               t('help.shortcutNewline'),
