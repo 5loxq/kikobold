@@ -35,7 +35,16 @@ jobs:
         run: npm run build
       
       - name: Run security audit
+        # Informational only - deliberately mirrors the CI pipeline, where the
+        # same audit runs with continue-on-error. Reason: the production
+        # dependency chain of the alpha image engine (@aislamov/diffusers.js
+        # -> @xenova/transformers -> sharp) currently carries vulnerabilities
+        # with no fixed versions available ("no fix available" for sharp).
+        # Blocking releases on them would make every tag fail until upstream
+        # ships fixes; findings are still visible in the log and in the
+        # security-audit artifacts of the CI job.
         run: npm audit --production
+        continue-on-error: true
       
       - name: Create release
         uses: softprops/action-gh-release@v2
