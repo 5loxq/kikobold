@@ -266,6 +266,9 @@
     "iosReason": "Grund: Alle Browser auf iOS müssen Apples WebKit-Engine verwenden, und WebKit unterstützt die benötigten WebAssembly-Funktionen (MEMORY64, JSPI) nicht. Das ist eine Plattform-Beschränkung von Apple, die sich von dieser Website aus nicht beheben lässt."
   },
   "whatsNew": {
+    "v4351": {
+      "item1": "Roadmap erneuert: Die ausgelieferte Globale Suche steht nur noch im Changelog. Neu als geplante Richtungen: Chat-Verzweigungen, lokale Spracherkennung (Whisper), Wissensspeicher (RAG), komplettes Backup inklusive Modelle und eine native iOS-App."
+    },
     "v4350": {
       "item1": "Strg+K (bzw. Cmd+K) öffnet die neue Befehlspalette: Aktionen, Ansichten, Chats und Modelle mit unscharfer Suche - ein Eingabefeld für alles.",
       "item2": "Globale Suche über alle Chats: Die Palette durchsucht Chat-Namen und den Inhalt aller Nachrichten und zeigt einen Textausschnitt. Ein Klick springt zum Chat und füllt dessen Suche vor.",
@@ -595,15 +598,21 @@
     "chatTitle": "Chat & Assistent",
     "chat1": "Assistenten-Rollen: Übersetzer, Lektor & eigene Charaktere.",
     "chat2": "Antworten zweier Modelle nebeneinander vergleichen.",
-    "chat3": "Globale Suche über alle Chats.",
+    "chat3": "Chat-Verzweigungen: aus einer Antwort einen eigenen Chat abzweigen und dort weiterfragen.",
+    "chat4": "Lokale Spracherkennung (Whisper): Diktieren ohne Cloud - das Sprachmodell läuft selbst im Browser.",
     "docsTitle": "Dokumente & Wissen",
     "docs1": "PDF oder Textdatei einlesen und Fragen dazu stellen - lokal.",
+    "docs2": "Wissensspeicher (RAG): Dokumente einmal einlesen und in jedem Chat Fragen dazu stellen - der große Bruder der Datei-Fragen, komplett lokal.",
     "privacyTitle": "Privatsphäre & Kontrolle",
     "privacy1": "App-Sperre per PIN oder Fingerabdruck.",
     "privacy2": "Inkognito-Chat ohne Spuren.",
     "privacy3": "Chats automatisch nach X Tagen löschen.",
     "extTitle": "Erweiterbarkeit",
     "ext1": "Eigene GGUF-Modelle einbinden.",
+    "dataTitle": "Daten & Backup",
+    "data1": "Komplettes Backup inklusive heruntergeladener Modelle: Umzug auf ein anderes Gerät in einem Schritt.",
+    "platformTitle": "Plattformen",
+    "platform1": "Native iOS-App (Tauri): KI Kobold als echte App aufs iPhone - die Modelle rechnen weiter auf dem Gerät.",
     "closeRoadmap": "Zurück zum Chat"
   },
   "wiki": {

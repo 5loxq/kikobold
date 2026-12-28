@@ -128,6 +128,13 @@ try {
     ok('FAQ answer expands', open.length > 40);
   }
 
+  // 3e) Roadmap content (v4.3.51): the shipped global search is gone, the
+  // new planned directions are listed
+  await openSidebarEntry('Roadmap');
+  const roadmapTxt = await page.evaluate(() => document.body.innerText.slice(0, 4000));
+  ok('Roadmap: global search removed, new directions listed',
+    !/Globale Suche|Global search/.test(roadmapTxt) && /Wissensspeicher|RAG/i.test(roadmapTxt));
+
   for (const [label, pattern] of [
     ['Hilfe', /Hilfe|What's new|Tour|Help/i],
     ['Roadmap', /Roadmap/i],

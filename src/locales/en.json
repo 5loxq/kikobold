@@ -266,6 +266,9 @@
     "iosReason": "Reason: All browsers on iOS must use Apple's WebKit engine, and WebKit lacks the required WebAssembly features (MEMORY64, JSPI). This is an Apple platform limitation that cannot be fixed from this website."
   },
   "whatsNew": {
+    "v4351": {
+      "item1": "Roadmap refreshed: the shipped global search now only lives in the changelog. Newly announced directions: chat branching, local speech recognition (Whisper), a knowledge base (RAG), complete backups including models, and a native iOS app."
+    },
     "v4350": {
       "item1": "Ctrl+K (or Cmd+K) opens the new command palette: actions, views, chats and models with fuzzy search - one input for everything.",
       "item2": "Global search across all chats: the palette searches chat names and the content of all messages and shows a text snippet. One click jumps to the chat and pre-fills its search.",
@@ -595,15 +598,21 @@
     "chatTitle": "Chat & assistant",
     "chat1": "Assistant roles: translator, editor & your own characters.",
     "chat2": "Compare answers from two models side by side.",
-    "chat3": "Global search across all chats.",
+    "chat3": "Chat branching: fork any answer into its own chat and keep asking there.",
+    "chat4": "Local speech recognition (Whisper): dictation without the cloud - the speech model runs right in the browser.",
     "docsTitle": "Documents & knowledge",
     "docs1": "Load a PDF or text file and ask questions about it - locally.",
+    "docs2": "Knowledge base (RAG): load documents once and ask questions about them in every chat - the big brother of file Q&A, fully local.",
     "privacyTitle": "Privacy & control",
     "privacy1": "App lock with PIN or fingerprint.",
     "privacy2": "Incognito chat without traces.",
     "privacy3": "Delete chats automatically after X days.",
     "extTitle": "Extensibility",
     "ext1": "Bring your own GGUF models.",
+    "dataTitle": "Data & Backup",
+    "data1": "Complete backup including downloaded models: move to another device in a single step.",
+    "platformTitle": "Platforms",
+    "platform1": "Native iOS app (Tauri): KI Kobold as a real app on your iPhone - the models keep computing on-device.",
     "closeRoadmap": "Back to Chat"
   },
   "wiki": {

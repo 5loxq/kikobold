@@ -170,6 +170,9 @@ aktiven Profils.
 
 Die vollständige Versionshistorie steht in [CHANGELOG.md](CHANGELOG.md). Die wichtigsten Etappen:
 
+### 4.3.51 (2026-12-28)
+- Roadmap erneuert: ausgelieferte Globale Suche gestrichen; neue geplante Richtungen: Chat-Verzweigungen, lokale Whisper-Spracherkennung, Wissensspeicher (RAG), Komplett-Backup inkl. Modelle, native iOS-App (Tauri)
+
 ### 4.3.50 (2026-12-28)
 - „Suche & Palette“: Befehlspalette über Strg/Cmd+K (unscharfe Suche über Aktionen, Ansichten, Chats und Modelle) und globale Volltextsuche über alle Chats (Chat-Name + Textausschnitt, ein Klick springt zum Chat und füllt die Chat-Suche vor); die Chat-Suche bleibt über 🔍 erreichbar
 
