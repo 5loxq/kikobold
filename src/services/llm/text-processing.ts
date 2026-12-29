@@ -43,3 +43,18 @@ export const trimHistoryToCharBudget = (
   }
   return kept;
 };
+
+/**
+ * Compose the system prompt of a request (v4.3.55). Order - the one the
+ * app used before roles existed is kept intact, the role block only goes
+ * in front: role prompt, memory block, profile prompt. Empty parts are
+ * skipped; the "/no_think" switch is appended by the caller afterwards.
+ */
+export const composeSystemPrompt = (parts: {
+  rolePrompt?: string | null;
+  memoryBlock?: string | null;
+  profilePrompt?: string | null;
+}): string =>
+  [parts.rolePrompt, parts.memoryBlock, parts.profilePrompt]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .join('\n\n');

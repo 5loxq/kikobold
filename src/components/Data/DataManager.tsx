@@ -11,6 +11,8 @@ interface DataManagerProps {
   memories: MemoryEntry[];
   libraryFiles: LibraryFile[];
   downloadedModels: LocalModel[];
+  /** Own assistant roles (predefined ones are not counted, v4.3.55) */
+  rolesCount?: number;
   onExportAll: () => void;
   onImportBackup: (file: File) => Promise<void>;
   onDeleteAll: () => Promise<void>;
@@ -26,6 +28,7 @@ export const DataManager: React.FC<DataManagerProps> = ({
   memories,
   libraryFiles,
   downloadedModels,
+  rolesCount,
   onExportAll,
   onImportBackup,
   onDeleteAll,
@@ -79,6 +82,7 @@ export const DataManager: React.FC<DataManagerProps> = ({
     { icon: '💬', label: t('sidebar.chat'), value: t('data.chatsCount', { count: chats.length, messages: messageCount }) },
     { icon: '🧠', label: t('sidebar.memory'), value: t('data.memoriesCount', { count: memories.length }) },
     { icon: '📚', label: t('sidebar.library'), value: t('data.filesCount', { count: libraryFiles.length }) },
+    { icon: '🎭', label: t('sidebar.roles'), value: t('data.rolesCount', { count: rolesCount ?? 0 }) },
     { icon: '📥', label: t('settings.downloadedModels'), value: t('data.modelsCount', { count: downloadedModels.length, size: formatBytes(downloadedModels.reduce((sum, m) => sum + m.size, 0)) }) },
   ];
 

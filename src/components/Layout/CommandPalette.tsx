@@ -8,6 +8,8 @@ import { Chat, ChatMetadata } from '../../types';
 // Views the palette can jump to - a subset of the tab union in MainLayout.
 export type PaletteView =
   | 'chat'
+  | 'profiles'
+  | 'roles'
   | 'models'
   | 'memory'
   | 'library'
@@ -183,6 +185,8 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
 
   const viewItems: PaletteItem[] = ([
     ['chat', t('sidebar.chat')],
+    ['profiles', t('sidebar.profiles')],
+    ['roles', t('sidebar.roles')],
     ['models', t('sidebar.models')],
     ['memory', t('sidebar.memory')],
     ['library', t('sidebar.library')],

@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [4.3.55] - 2026-12-29
+
+### Neu: Assistenten-Rollen (Roadmap „Chat“ 1 — erledigt)
+- **Rollen geben dem Assistenten eine feste Aufgabe pro Chat:** Im Chat-Header lässt sich unter dem Titel jetzt eine Rolle wählen („Rolle wählen“-Chip). Vier vordefinierte Rollen sind dabei — Übersetzer, Lektor, Programmier-Coach und Brainstorming-Partner — plus eigene Rollen. Die aktive Rolle erscheint als Chip (Icon + Name) im Chat-Header, ein ✕ entfernt sie wieder. Die Auswahl gilt pro Chat und bleibt beim nächsten Öffnen erhalten.
+- **Warum als Rollen statt als Profile:** Profile (Standard/Kreativ/Präzise) steuern Temperatur- und Stil-Parameter global; eine Rolle ist eine Aufgabe, die man pro Chat zu- und abschaltet, ohne das Profil zu wechseln. Beides lässt sich kombinieren.
+- **Eigene Rollen:** Neue Seite „Rollen“ (Seitenleiste, Gruppe „Verwalten“) mit Grid aller Rollen. Vordefinierte Rollen lassen sich kopieren (werden zur eigenen Rolle mit eigenem System-Prompt), eigene Rollen anlegen, bearbeiten und löschen (Name, Emoji-Symbol, Beschreibung, System-Prompt mit Zeichenbegrenzung 2.000). Löschen entfernt die Rolle auch aus allen Chats, die sie verwendet haben (die Chats bleiben).
+- **Technik:** Eigener IndexedDB-Store `LocalLLMRoleDB` (Version 1, Migrationen wie bei Chats/Gedächtnis nach `oldVersion` geordnet) — getrennt vom Chat-Store, dadurch keine Schema-Migration der bestehenden Datenbank; vordefinierte Rollen stehen im Code (Name/Beschreibung/Prompt über i18n de+en, ein Sprachwechsel wirkt sofort) und werden nicht gespeichert, daher auch nicht geseeded. Der Chat trägt das optionale Feld `roleId` (überlebt den Storage-Roundtrip ohne DB-Bump, Muster wie `folderId`). Prompt-Komposition: `[Rollen-Prompt, Gedächtnis-Block, Profil-Prompt]` — die bisherige Reihenfolge bleibt unverändert, der Rollen-Prompt steht davor (Senden + Regenerieren; Zusammenfassen nutzt weiter seinen eigenen Prompt). `composeSystemPrompt()` in `text-processing.ts` gebündelt.
+- **Backup/Import:** Das Daten-Backup (Format 1.4) enthält jetzt die eigenen Rollen; beim Import werden sie mit frischen IDs neu angelegt und die Chat-Verweise umgehängt (vordefinierte IDs bleiben stabil). Zusätzlich gibt es auf der Rollen-Seite einen eigenen JSON-Export/-Import (nur eigene Rollen, max. 1 MB, max. 100 Einträge, Typ- und Längenprüfung pro Feld, HTML-Tags werden entfernt, `isBuiltin` aus der Datei wird nie übernommen). Die Daten-Seite zählt die eigenen Rollen mit.
+- **Barrierefreiheit:** Der Rollen-Dialog ist ein modaler Dialog mit Fokus-Falle (Esc schließt, Fokus zurück auf den Chip), Rollen sind Umschalt-Buttons mit `aria-pressed`; die Rollen-Seite hat genau eine `<h1>`. `npm run audit:a11y` prüft jetzt 21 Ansichten hell + dunkel (neu: „Rollen“ und der Rollen-Dialog).
+- **Tests:** 24 neue Unit-Tests (Store-CRUD mit IndexedDB-Mock, Validierung/Begrenzung, Import-Normalisierung, Prompt-Komposition, Backup 1.4, i18n-Schlüssel der vordefinierten Rollen in de+en); E2E-Smoke „Role picker opens / badge gesetzt / entfernt“ und „Roles page lists the predefined roles“.
+- **Sicherheit:** Keine neuen HTML-Sinks, kein `eval`/`postMessage`; Icons sind Emojis als Text (React-escaped), nie URLs; Rollen-Prompts gehen nur an das lokale Modell.
+
 ## [4.3.54] - 2026-12-28
 
 ### Kontrast in Code-Blöcken (Nachtrag zum A11y-Audit)

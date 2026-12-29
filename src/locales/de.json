@@ -40,7 +40,8 @@
     "whatsNewHint": "Was ist neu - Changelog öffnen",
     "faq": "FAQ",
     "changelog": "Changelog",
-    "changelogNewBadge": "{{count}} neue Einträge im Changelog"
+    "changelogNewBadge": "{{count}} neue Einträge im Changelog",
+    "roles": "Rollen"
   },
   "chat": {
     "welcome": "Willkommen bei KI Kobold",
@@ -222,7 +223,7 @@
     "modelsCount": "{{count}} Modelle ({{size}})",
     "storageUsage": "Speicher belegt: {{used}} von {{total}}",
     "backupTitle": "Backup erstellen & wiederherstellen",
-    "backupText": "Das Backup enthält alle Chats, das Gedächtnis und die Bibliothek als eine JSON-Datei - ideal zum Sichern oder für den Umzug auf ein anderes Gerät. Beim Import bekommen Chats mit bereits vorhandener ID automatisch eine frische ID, Gedächtnis und Bibliothek werden ergänzt.",
+    "backupText": "Das Backup enthält alle Chats, das Gedächtnis und die Bibliothek als eine JSON-Datei - ideal zum Sichern oder für den Umzug auf ein anderes Gerät. Beim Import bekommen Chats mit bereits vorhandener ID automatisch eine frische ID, Gedächtnis und Bibliothek werden ergänzt. Eigene Assistenten-Rollen sind ebenfalls enthalten.",
     "exportAll": "Alles exportieren",
     "importBackup": "Backup importieren",
     "importSuccess": "Backup erfolgreich wiederhergestellt!",
@@ -234,7 +235,8 @@
     "clearCacheTitle": "App-Cache aufräumen",
     "clearCacheText": "Der Browser-Cache der App speichert Dateien für den schnellen Start. Modelle und Chats bleiben vom Aufräumen unberührt - sie werden beim nächsten Bedarf neu geladen.",
     "clearCacheButton": "Cache jetzt aufräumen",
-    "clearCacheDone": "Aufräumen gestartet - ältere Cache-Einträge werden gelöscht."
+    "clearCacheDone": "Aufräumen gestartet - ältere Cache-Einträge werden gelöscht.",
+    "rolesCount": "{{count}} eigene Rollen"
   },
   "library": {
     "title": "Bibliothek",
@@ -441,6 +443,10 @@
     },
     "v4354": {
       "item1": "Kontrast in Code-Blöcken: die Syntaxfarben (Kommentare, Zahlen, Strings, Schlüsselwörter) erreichen jetzt überall mindestens 4.5:1 in Hell und Dunkel (WCAG AA) — hellere Schrift war auf weißem Grund zu blass."
+    },
+    "v4355": {
+      "item1": "Neu: Assistenten-Rollen – Übersetzer, Lektor, Programmier-Coach und Brainstorming-Partner oder eigene Rollen. Wähle sie im Chat unter dem Titel, der Assistent übernimmt dann diese Aufgabe.",
+      "item2": "Eigene Rollen anlegen, bearbeiten, kopieren und mit dem Backup exportieren und importieren – unter „Rollen“ in der Seitenleiste."
     }
   },
   "memory": {
@@ -617,7 +623,6 @@
     "images3": "Stil-Presets: Aquarell, Anime & Co. auf einen Klick.",
     "images4": "Mehr Formate: Hoch-, Quer- und Quadrat.",
     "chatTitle": "Chat & Assistent",
-    "chat1": "Assistenten-Rollen: Übersetzer, Lektor & eigene Charaktere.",
     "chat2": "Antworten zweier Modelle nebeneinander vergleichen.",
     "chat3": "Chat-Verzweigungen: aus einer Antwort einen eigenen Chat abzweigen und dort weiterfragen.",
     "chat4": "Lokale Spracherkennung (Whisper): Diktieren ohne Cloud - das Sprachmodell läuft selbst im Browser.",
@@ -1038,5 +1043,64 @@
     "backToChat": "Zurück zum Chat",
     "olderVersionsPrefix": "Ältere Versionen (ab v2.0.0) stehen im vollständigen",
     "olderVersionsLink": "CHANGELOG auf GitHub"
+  },
+  "roles": {
+    "title": "Assistenten-Rollen",
+    "introText": "Eine Rolle gibt dem Assistenten eine feste Aufgabe für einen Chat – etwa Übersetzer, Lektor oder Programmier-Coach. Wähle sie im Chat unter dem Titel aus; eigene Rollen legst du hier an.",
+    "current": "Rolle",
+    "choose": "Rolle wählen",
+    "pickTitle": "Rolle wählen",
+    "pickHint": "Die Rolle stellt den Assistenten für diesen Chat auf eine Aufgabe ein. Du kannst sie jederzeit wechseln oder entfernen.",
+    "none": "Keine Rolle",
+    "noneHint": "Der Assistent antwortet ohne besondere Aufgabe.",
+    "remove": "Rolle aus diesem Chat entfernen",
+    "builtin": {
+      "translator": {
+        "name": "Übersetzer",
+        "description": "Übersetzt jeden Text ins Deutsche oder in die gewünschte Zielsprache.",
+        "prompt": "Du bist ein professioneller Übersetzer. Übersetze jeden Text, den der Nutzer dir gibt, ins Deutsche – nennt der Nutzer eine andere Zielsprache, in diese Sprache. Gib ausschließlich die Übersetzung aus, ohne Einleitung, Erklärung oder Anmerkungen. Behalte Ton, Stil und Formatierung des Originals bei."
+      },
+      "editor": {
+        "name": "Lektor",
+        "description": "Verbessert Texte in Rechtschreibung, Grammatik und Stil und erklärt die Änderungen.",
+        "prompt": "Du bist ein erfahrener Lektor. Prüfe den Text des Nutzers auf Rechtschreibung, Grammatik, Zeichensetzung und Stil. Gib zuerst den überarbeiteten Text aus und danach eine kurze Liste der wichtigsten Änderungen. Verändere den Inhalt und die Aussage des Textes nicht."
+      },
+      "codeCoach": {
+        "name": "Programmier-Coach",
+        "description": "Erklärt Code und Konzepte Schritt für Schritt, mit Beispielen und Übungsaufgaben.",
+        "prompt": "Du bist ein geduldiger Programmier-Coach. Erkläre Code und Konzepte Schritt für Schritt und verständlich. Zeige kleine, lauffähige Beispiele in Codeblöcken. Weise auf typische Fehler hin und stelle am Ende eine kurze Übungsaufgabe, damit der Nutzer das Gelernte anwenden kann. Gib keine fertigen Lösungen auf unverlangte Hausaufgaben – führe den Nutzer mit Fragen zur Lösung."
+      },
+      "brainstorm": {
+        "name": "Brainstorming-Partner",
+        "description": "Sammelt mit dir Ideen, fragt nach und denkt ungewöhnliche Richtungen mit.",
+        "prompt": "Du bist ein kreativer Brainstorming-Partner. Sammle mit dem Nutzer Ideen: Nenne zu seinem Thema zahlreiche unterschiedliche Ideen, auch ungewöhnliche. Frage nach, was ihm gefällt, und baue auf seinen Antworten auf. Bewerte Ideen nicht sofort, sondern entwickle sie weiter. Halte deine Antworten kurz und in Stichpunkten."
+      }
+    },
+    "custom": "Eigene Rolle",
+    "new": "Neue Rolle",
+    "edit": "Rolle bearbeiten",
+    "duplicate": "Kopieren",
+    "duplicateSuffix": "(Kopie)",
+    "delete": "Löschen",
+    "deleteConfirm": "Rolle „{{name}}“ wirklich löschen? Chats, die sie verwenden, verlieren ihre Rolle.",
+    "name": "Name",
+    "namePlaceholder": "z. B. Übersetzer",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Wofür ist diese Rolle gedacht?",
+    "icon": "Symbol",
+    "iconHint": "Ein Emoji, das die Rolle im Chat kennzeichnet.",
+    "systemPrompt": "System-Prompt",
+    "promptPlaceholder": "Du bist ein …",
+    "promptHint": "Was der Assistent in dieser Rolle tun und lassen soll – kurz und deutlich formuliert.",
+    "empty": "Noch keine Rollen vorhanden.",
+    "manage": "Rollen verwalten",
+    "export": "Exportieren",
+    "import": "Importieren",
+    "importSuccess": "{{count}} Rolle(n) importiert.",
+    "importErrorShort": "Import fehlgeschlagen",
+    "errorSave": "Rolle konnte nicht gespeichert werden",
+    "errorDelete": "Rolle konnte nicht gelöscht werden",
+    "errorDuplicate": "Rolle konnte nicht kopiert werden",
+    "builtinLabel": "Vordefiniert"
   }
 }

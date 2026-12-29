@@ -19,7 +19,7 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({ onNavigateBack }) => {
     {
       icon: '💬',
       titleKey: 'roadmap.chatTitle',
-      itemKeys: ['roadmap.chat1', 'roadmap.chat2', 'roadmap.chat3', 'roadmap.chat4'],
+      itemKeys: ['roadmap.chat2','roadmap.chat3','roadmap.chat4'],
     },
     {
       icon: '📄',

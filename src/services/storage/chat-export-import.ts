@@ -1,7 +1,8 @@
-import { Chat, ChatFolder, MemoryEntry, Message } from '../../types';
+import { AssistantRole, Chat, ChatFolder, MemoryEntry, Message } from '../../types';
 import { info, error as logError, warn } from '../logging';
 import { validateFileUpload } from '../security';
 import type { LibraryFile } from './LibraryStorage';
+import { normalizeChatRoleId, validateRole } from './AssistantRoleStorage';
 
 export interface ExportedChat {
   version: string;
@@ -13,6 +14,10 @@ export interface ExportedChat {
   library?: LibraryFile[];
   /** Optional chat folders (added in v1.3 of the export format) */
   folders?: ChatFolder[];
+  /** Optional own assistant roles (added in v1.4 of the export format,
+   *  v4.3.55). Predefined roles ship with the app and are not exported;
+   *  chats reference roles by `roleId`. */
+  roles?: AssistantRole[];
 }
 
 // Validate a memory entry for export/import
@@ -94,9 +99,10 @@ function clampMessageContent(message: Message): Message {
 }
 
 /**
- * Export chats (and optionally memory entries / library files) as JSON file
+ * Export chats (and optionally memory entries / library files / folders /
+ * own roles) as JSON file
  */
-export const exportChats = (chats: Chat[], memories: MemoryEntry[] = [], library: LibraryFile[] = [], folders: ChatFolder[] = []): void => {
+export const exportChats = (chats: Chat[], memories: MemoryEntry[] = [], library: LibraryFile[] = [], folders: ChatFolder[] = [], roles: AssistantRole[] = []): void => {
   try {
     if (!Array.isArray(chats)) {
       throw new Error('Invalid chats array');
@@ -121,13 +127,19 @@ export const exportChats = (chats: Chat[], memories: MemoryEntry[] = [], library
       ? folders.filter((entry) => validateChatFolder(entry))
       : [];
 
+    // Own roles only - predefined roles are part of the app
+    const validRoles = Array.isArray(roles)
+      ? roles.filter((entry) => validateRole(entry) && !entry.isBuiltin)
+      : [];
+
     const exportData: ExportedChat = {
-      version: '1.3',
+      version: '1.4',
       timestamp: Date.now(),
       chats: validChats,
       ...(validMemories.length > 0 ? { memories: validMemories } : {}),
       ...(validLibrary.length > 0 ? { library: validLibrary } : {}),
       ...(validFolders.length > 0 ? { folders: validFolders } : {}),
+      ...(validRoles.length > 0 ? { roles: validRoles } : {}),
     };
 
     const dataStr = JSON.stringify(exportData, null, 2);
@@ -154,6 +166,8 @@ export interface ChatImportResult {
   memories: MemoryEntry[];
   library: LibraryFile[];
   folders: ChatFolder[];
+  /** Own assistant roles from a v1.4 backup (empty for older files) */
+  roles: AssistantRole[];
 }
 
 /**
@@ -197,7 +211,7 @@ export const importChats = (file: File): Promise<ChatImportResult> => {
         }
 
         // Validate version
-        if (data.version !== '1.0' && data.version !== '1.1' && data.version !== '1.2' && data.version !== '1.3') {
+        if (!['1.0', '1.1', '1.2', '1.3', '1.4'].includes(data.version)) {
           warn(`Import file version ${data.version} may not be fully compatible`);
         }
 
@@ -220,9 +234,13 @@ export const importChats = (file: File): Promise<ChatImportResult> => {
             }
             return true;
           });
+          // The role reference comes from an untrusted file: keep a well
+          // formed id, drop anything else (the chat then has no role).
+          const roleId = normalizeChatRoleId(chat.roleId);
           return {
             ...chat,
             messages: validMessages.map(clampMessageContent),
+            ...(roleId ? { roleId } : { roleId: null }),
           };
         });
 
@@ -264,8 +282,21 @@ export const importChats = (file: File): Promise<ChatImportResult> => {
             })
           : [];
 
+        // Own assistant roles are optional (export formats < 1.4 have
+        // none). Only structurally valid rows pass; the hook re-normalizes
+        // every field (length caps, tag strip, fresh ids, isBuiltin=false).
+        const validRoles = Array.isArray(data.roles)
+          ? data.roles.filter((entry: unknown): entry is AssistantRole => {
+              if (!validateRole(entry) || entry.isBuiltin) {
+                warn('Invalid role skipped during import');
+                return false;
+              }
+              return true;
+            })
+          : [];
+
         info(`Successfully imported ${validChats.length} chats`);
-        resolve({ chats: validChats, memories: validMemories, library: validLibrary, folders: validFolders });
+        resolve({ chats: validChats, memories: validMemories, library: validLibrary, folders: validFolders, roles: validRoles });
       } catch (error) {
         logError('Import error:', error);
         reject(new Error(`Failed to parse import file: ${error instanceof Error ? error.message : 'Unknown error'}`));

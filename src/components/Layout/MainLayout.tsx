@@ -30,7 +30,7 @@ import { applyAccessibilityClasses } from '../../services/accessibility';
 import { useLibrary } from '../../hooks/useLibrary';
 import { type LibraryFile, resolveLibraryReferences } from '../../services/storage/LibraryStorage';
 import * as ChatExport from '../../services/storage/chat-export-import';
-import { Chat, ChatFolder, ChatMetadata, MemoryEntry } from '../../types';
+import { AssistantRole, Chat, ChatFolder, ChatMetadata, MemoryEntry } from '../../types';
 import { version as appVersion } from '../../../package.json';
 import { useChat } from '../../hooks/useChat';
 import { useModels } from '../../hooks/useModels';
@@ -53,14 +53,17 @@ import { buildMemoryPromptBlock } from '../../services/storage/MemoryStorage';
 import { isDarkMode as checkDarkMode, setThemeMode } from '../../services/theme';
 import { error as logError, warn } from '../../services/logging';
 import { buildPromptWithDocuments, type DocumentAttachment, type ImageAttachment } from '../../services/attachments';
-import { stripHiddenPartsText, trimHistoryToCharBudget } from '../../services/llm/text-processing';
+import { composeSystemPrompt, stripHiddenPartsText, trimHistoryToCharBudget } from '../../services/llm/text-processing';
+import { useRoles } from '../../hooks/useRoles';
+import { buildRolePromptBlock, downloadRolesExport, isBuiltinRoleId, parseRolesImportFile, type RoleInput } from '../../services/storage/AssistantRoleStorage';
+import { RoleManager } from '../Roles/RoleManager';
 import { downloadEta } from '../../utils/format';
 import { isMobileLike } from '../../utils/device';
 import { localStorageGet, localStorageSet } from '../../services/storage/local-storage';
 import { ttsSpeak } from '../../services/tts';
 
 
-type ActiveTab = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
+type ActiveTab = 'chat' | 'profiles' | 'roles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
 
 export const MainLayout: FC = () => {
   const { t, i18n } = useTranslation();
@@ -79,7 +82,7 @@ export const MainLayout: FC = () => {
     handleSettingsChange({ ...settings, theme: next ? 'dark' : 'light' });
   };
   const isOffline = useOfflineStatus();
-  const { chat, chats, loadChats, loadChat, createNewChat, deleteChat, addMessage, renameChat, moveChatToFolder, toggleMessagePin } = useChat();
+  const { chat, chats, loadChats, loadChat, createNewChat, deleteChat, addMessage, renameChat, moveChatToFolder, toggleMessagePin, setChatRole } = useChat();
   // Chat folders (localStorage) - chats reference them via folderId
   const [folders, setFolders] = useState<ChatFolder[]>(() => getFolders());
   const handleCreateFolder = useCallback((name: string): ChatFolder => {
@@ -108,6 +111,16 @@ export const MainLayout: FC = () => {
   const { profiles, activeProfile, selectProfile, createProfile, updateProfile, deleteProfile, exportProfiles, importProfiles } = useProfiles();
   const { memories, addMemory, setMemoryField, updateMemory, deleteMemory, clearAllMemories, importMemories } = useMemories();
   const { libraryFiles, addLibraryFile, deleteLibraryFile, clearAllLibraryFiles, importLibraryFiles } = useLibrary();
+  const {
+    roles,
+    customRoles,
+    createRole,
+    updateRole,
+    deleteRole,
+    duplicateRole,
+    importRoles,
+    clearAllRoles,
+  } = useRoles();
   const { downloadedModels, activeModel, deleteModel: deleteDownloadedModel, selectModel, isModelDownloaded, getModelInfo } = useModels();
   const {
     loadModel,
@@ -491,9 +504,13 @@ export const MainLayout: FC = () => {
       const memoryBlock = settings.memoryEnabled
         ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels, promptWithLibrary)
         : null;
-      const systemPrompt = [memoryBlock, activeProfile.systemPrompt]
-        .filter(Boolean)
-        .join('\n\n');
+      // Assistant role of the chat (v4.3.55): its prompt leads, the
+      // previous order (memory, profile) is kept intact behind it.
+      const systemPrompt = composeSystemPrompt({
+        rolePrompt: buildRolePromptBlock(chat?.roleId ? roles.find((role) => role.id === chat.roleId) : null),
+        memoryBlock,
+        profilePrompt: activeProfile.systemPrompt,
+      });
       // Thinking models (Qwen 3) accept the soft switch "/no_think" in the
       // system prompt - the model then answers directly without its
       // visible reasoning, which is faster for simple questions.
@@ -640,9 +657,11 @@ export const MainLayout: FC = () => {
       const memoryBlock = settings.memoryEnabled
         ? buildMemoryPromptBlock(memories, t('memory.systemPromptHeader'), memoryFieldLabels, last.content)
         : null;
-      const systemPrompt = [memoryBlock, activeProfile.systemPrompt]
-        .filter(Boolean)
-        .join('\n\n');
+      const systemPrompt = composeSystemPrompt({
+        rolePrompt: buildRolePromptBlock(chat?.roleId ? roles.find((role) => role.id === chat.roleId) : null),
+        memoryBlock,
+        profilePrompt: activeProfile.systemPrompt,
+      });
       const effectiveSystemPrompt = thinkingAvailable && !thinkingEnabled
         ? [systemPrompt, '/no_think'].filter(Boolean).join('\n\n')
         : systemPrompt;
@@ -741,7 +760,15 @@ export const MainLayout: FC = () => {
     }
   };
 
-  const handleImportChats = async (importedChats: Chat[], importedMemories: MemoryEntry[], importedLibrary: LibraryFile[], importedFolders?: ChatFolder[]): Promise<void> => {
+  const handleImportChats = async (importedChats: Chat[], importedMemories: MemoryEntry[], importedLibrary: LibraryFile[], importedFolders?: ChatFolder[], importedRoles?: AssistantRole[]): Promise<void> => {
+    // Own roles first (v4.3.55): they are re-created with fresh ids, and
+    // the id map re-links the imported chats to them. Predefined role ids
+    // are stable and stay as they are.
+    let roleIdMap = new Map<string, string>();
+    if (importedRoles && importedRoles.length > 0) {
+      const result = await importRoles(importedRoles);
+      roleIdMap = result.idMap;
+    }
     // Import each chat into the database. Imported chats keep their original
     // IDs - a plain put() would silently OVERWRITE a local chat with the
     // same ID (and duplicate IDs inside the file would overwrite each
@@ -753,6 +780,10 @@ export const MainLayout: FC = () => {
     const remapped: Chat[] = [];
     for (const importedChat of importedChats) {
       let chat = importedChat;
+      if (chat.roleId) {
+        const mapped = roleIdMap.get(chat.roleId) ?? (isBuiltinRoleId(chat.roleId) ? chat.roleId : null);
+        chat = { ...chat, roleId: mapped };
+      }
       if (usedIds.has(chat.id)) {
         const now = Date.now();
         chat = { ...chat, id: `chat_${now}_${Math.random().toString(36).slice(2, 11)}` };
@@ -810,7 +841,7 @@ export const MainLayout: FC = () => {
       // The chats state is metadata-only (no messages) - the export needs
       // the full conversations, so read them fresh from the database.
       const fullChats = await ChatStorage.getAllChats();
-      ChatExport.exportChats(fullChats, memories, libraryFiles, folders);
+      ChatExport.exportChats(fullChats, memories, libraryFiles, folders, customRoles);
     } catch (err) {
       // e.g. "no chats to export": the user must see WHY nothing happened
       logError('Failed to export data:', err);
@@ -822,15 +853,16 @@ export const MainLayout: FC = () => {
   // the data page so the success message stays visible.
   const handleImportBackup = async (file: File): Promise<void> => {
     const result = await ChatExport.importChats(file);
-    await handleImportChats(result.chats, result.memories, result.library, result.folders);
+    await handleImportChats(result.chats, result.memories, result.library, result.folders, result.roles);
   };
 
-  // Data page: delete all chats, memories and library files. A fresh chat
-  // is created right away so the app stays usable.
+  // Data page: delete all chats, memories, library files and own roles. A
+  // fresh chat is created right away so the app stays usable.
   const handleDeleteAllData = async (): Promise<void> => {
     await ChatStorage.clearAllChats();
     await clearAllMemories();
     await clearAllLibraryFiles();
+    await clearAllRoles();
     // Chat folders are part of "all data" too (they are in the backup
     // export as well) - leaving them behind would show empty folders.
     clearChatFolders();
@@ -1104,6 +1136,13 @@ export const MainLayout: FC = () => {
             onSendMessageWithImages={handleSendMessageWithImages}
             onSelectModel={handleModelSelect}
             onSelectProfile={handleSelectProfile}
+            roles={roles}
+            onSelectRole={(chatId, roleId) => {
+              // setChatRole logs and re-throws DB errors; swallow them here
+              // so a failed pick does not become an unhandled rejection.
+              void setChatRole(chatId, roleId).catch(() => undefined);
+            }}
+            onManageRoles={() => setActiveTab('roles')}
             onRenameChat={(id, title) => {
               // renameChat logs and re-throws DB errors; swallow them here
               // so a failed rename does not become an unhandled rejection.
@@ -1167,6 +1206,37 @@ export const MainLayout: FC = () => {
           </Suspense>
         )}
 
+        {/* Assistant roles (v4.3.55): predefined + own roles, CRUD, export/import */}
+        {activeTab === 'roles' && (
+          <RoleManager
+            roles={roles}
+            customRoles={customRoles}
+            onCreate={async (input: RoleInput) => {
+              await createRole(input);
+            }}
+            onUpdate={async (role, input) => {
+              await updateRole(role, input);
+            }}
+            onDelete={async (role) => {
+              await deleteRole(role.id);
+              // Chats that used the role lost their reference
+              await loadChats();
+              if (chat?.roleId === role.id) {
+                await loadChat(chat.id);
+              }
+            }}
+            onDuplicate={async (role) => {
+              await duplicateRole(role);
+            }}
+            onImportFile={async (file) => {
+              const entries = await parseRolesImportFile(file);
+              const result = await importRoles(entries);
+              return result.imported.length;
+            }}
+            onExport={() => downloadRolesExport(customRoles)}
+          />
+        )}
+
         {activeTab === 'data' && (
           <Suspense fallback={<div className='flex-1 p-8 text-zinc-500 dark:text-zinc-400'>{t('common.loading')}</div>}>
             <DataManager
@@ -1174,6 +1244,7 @@ export const MainLayout: FC = () => {
               memories={memories}
               libraryFiles={libraryFiles}
               downloadedModels={downloadedModels}
+              rolesCount={customRoles.length}
               onExportAll={handleExportAllData}
               onImportBackup={handleImportBackup}
               onDeleteAll={handleDeleteAllData}

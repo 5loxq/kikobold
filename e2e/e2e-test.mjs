@@ -95,6 +95,21 @@ try {
   const composerTxt = await page.evaluate(() => document.body.innerText.slice(0, 4000));
   ok('Drop zone attaches dropped file', /e2e-drop-test\.txt/i.test(composerTxt));
 
+  // 3d-b) Role picker (v4.3.55): opens from the chat header, picking a
+  // predefined role shows it as the chat's badge, removing clears it
+  await page.locator('[data-tour="role-picker"]').first().click({ timeout: 8000 });
+  await page.waitForTimeout(600);
+  const roleDialogTitle = await page.evaluate(() => document.querySelector('[role="dialog"] h2')?.textContent ?? '');
+  ok('Role picker opens from the chat header', /Rolle wählen|Choose a role/i.test(roleDialogTitle), roleDialogTitle);
+  await page.locator('[role="dialog"] button:has-text("Übersetzer"), [role="dialog"] button:has-text("Translator")').first().click({ timeout: 4000 });
+  await page.waitForTimeout(800);
+  const roleChip = (await page.locator('[data-tour="role-picker"]').first().textContent()) ?? '';
+  ok('Picking a role shows it as the chat badge', /Übersetzer|Translator/.test(roleChip), roleChip.trim());
+  await page.locator('[data-tour="role-remove"]').first().click({ timeout: 4000 });
+  await page.waitForTimeout(800);
+  const roleChipAfter = (await page.locator('[data-tour="role-picker"]').first().textContent()) ?? '';
+  ok('Removing the role clears the badge', !/Übersetzer|Translator/.test(roleChipAfter), roleChipAfter.trim());
+
   // 3) Sidebar pages
   const openSidebarEntry = async (label) => {
     try {
@@ -140,6 +155,14 @@ try {
   await openSidebarEntry('Gedächtnis');
   const memoryTxt = await page.evaluate(() => document.body.innerText.slice(0, 2500));
   ok('Memory page mentions injection scope', /Geltungsbereich|Scope/i.test(memoryTxt));
+
+  // 3g) Roles page (v4.3.55): the four predefined roles are listed and
+  // the page offers to create an own role
+  await openSidebarEntry('Rollen');
+  const rolesText = await page.evaluate(() => document.body.innerText.slice(0, 3000));
+  ok('Roles page lists the predefined roles',
+    /Übersetzer|Translator/.test(rolesText) && /Lektor|Editor/.test(rolesText) && /Programmier-Coach|Coding Coach/.test(rolesText) && /Brainstorming/.test(rolesText));
+  ok('Roles page offers a new own role', /Neue Rolle|New role/.test(rolesText));
 
   for (const [label, pattern] of [
     ['Hilfe', /Hilfe|What's new|Tour|Help/i],

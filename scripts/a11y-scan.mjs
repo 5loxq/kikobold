@@ -26,7 +26,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-
 // Sidebar entries (German UI labels; the app falls back to German without a
 // saved language preference)
 const PAGES = [
-  'Modelle', 'Profile', 'Gedächtnis', 'Bibliothek', 'Daten', 'Einstellungen',
+  'Modelle', 'Profile', 'Rollen', 'Gedächtnis', 'Bibliothek', 'Daten', 'Einstellungen',
   'Bilder (Alpha)', 'Hilfe', 'Changelog', 'Roadmap', 'FAQ', 'Lexikon',
   'Kontakt', 'Datenschutz', 'Impressum',
 ];
@@ -131,6 +131,23 @@ try {
     await sleep(600);
     await check('command-palette');
     await page.keyboard.press('Escape');
+    await sleep(300);
+
+    // Role picker of a chat (v4.3.55): opened by keyboard, closed with Esc
+    const roleChip = page.locator('[data-tour="role-picker"]').first();
+    if (await roleChip.isVisible().catch(() => false)) {
+      await roleChip.focus();
+      await page.keyboard.press('Enter');
+      await sleep(600);
+      await check('role-picker-dialog');
+      await page.keyboard.press('Escape');
+      await sleep(300);
+    } else {
+      views['role-picker-dialog'] = {
+        violations: [{ id: 'role-picker-unreachable', impact: 'serious', help: 'Rollen-Auswahl im Chat nicht erreichbar', nodes: [], count: 1 }],
+        incomplete: [],
+      };
+    }
 
     report[scheme] = views;
     await context.close();
