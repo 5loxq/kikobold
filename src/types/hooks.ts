@@ -32,6 +32,8 @@ export interface UseChatReturn {
   moveChatToFolder: (id: string, folderId: string | null) => Promise<void>;
   /** Pin/unpin one message (assistant quick access, since v4.3.49) */
   toggleMessagePin: (id: string, messageId: string, pinned: boolean) => Promise<void>;
+  /** Pick the assistant role of a chat, null removes it (since v4.3.55) */
+  setChatRole: (id: string, roleId: string | null) => Promise<void>;
 }
 
 // useProfiles hook return type

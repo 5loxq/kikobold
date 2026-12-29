@@ -40,7 +40,8 @@
     "whatsNewHint": "What's new - open the changelog",
     "faq": "FAQ",
     "changelog": "Changelog",
-    "changelogNewBadge": "{{count}} new changelog entries"
+    "changelogNewBadge": "{{count}} new changelog entries",
+    "roles": "Roles"
   },
   "chat": {
     "welcome": "Welcome to KI Kobold",
@@ -222,7 +223,7 @@
     "modelsCount": "{{count}} models ({{size}})",
     "storageUsage": "Storage used: {{used}} of {{total}}",
     "backupTitle": "Create & restore a backup",
-    "backupText": "The backup contains all chats, the memory and the library as one JSON file - perfect for safekeeping or moving to another device. On import, chats with an existing ID automatically get a fresh ID; memory and library are merged in.",
+    "backupText": "The backup contains all chats, the memory and the library as one JSON file - perfect for safekeeping or moving to another device. On import, chats with an existing ID automatically get a fresh ID; memory and library are merged in. Own assistant roles are included as well.",
     "exportAll": "Export everything",
     "importBackup": "Import backup",
     "importSuccess": "Backup successfully restored!",
@@ -234,7 +235,8 @@
     "clearCacheTitle": "Clean up app cache",
     "clearCacheText": "The app's browser cache stores files for a fast start. Models and chats are untouched by the cleanup - cached files reload on next use.",
     "clearCacheButton": "Clean up cache now",
-    "clearCacheDone": "Cleanup started - older cache entries are being deleted."
+    "clearCacheDone": "Cleanup started - older cache entries are being deleted.",
+    "rolesCount": "{{count}} own roles"
   },
   "library": {
     "title": "Library",
@@ -441,6 +443,10 @@
     },
     "v4354": {
       "item1": "Contrast in code blocks: the syntax colours (comments, numbers, strings, keywords) now reach at least 4.5:1 in light and dark mode everywhere (WCAG AA) — the lighter colours were too pale on white."
+    },
+    "v4355": {
+      "item1": "New: assistant roles – translator, editor, coding coach and brainstorming partner, or your own roles. Pick one in the chat below the title and the assistant takes on that task.",
+      "item2": "Create, edit and copy your own roles and export/import them with the backup – under “Roles” in the sidebar."
     }
   },
   "memory": {
@@ -617,7 +623,6 @@
     "images3": "Style presets: watercolor, anime & more in one click.",
     "images4": "More formats: portrait, landscape and square.",
     "chatTitle": "Chat & assistant",
-    "chat1": "Assistant roles: translator, editor & your own characters.",
     "chat2": "Compare answers from two models side by side.",
     "chat3": "Chat branching: fork any answer into its own chat and keep asking there.",
     "chat4": "Local speech recognition (Whisper): dictation without the cloud - the speech model runs right in the browser.",
@@ -1038,5 +1043,64 @@
     "backToChat": "Back to chat",
     "olderVersionsPrefix": "Older versions (from v2.0.0) are listed in the full",
     "olderVersionsLink": "changelog on GitHub"
+  },
+  "roles": {
+    "title": "Assistant Roles",
+    "introText": "A role gives the assistant a fixed task for a chat – translator, editor or coding coach, for example. Pick it in the chat below the title; create your own roles here.",
+    "current": "Role",
+    "choose": "Choose role",
+    "pickTitle": "Choose a role",
+    "pickHint": "The role sets the assistant a task for this chat. You can change or remove it at any time.",
+    "none": "No role",
+    "noneHint": "The assistant answers without a special task.",
+    "remove": "Remove the role from this chat",
+    "builtin": {
+      "translator": {
+        "name": "Translator",
+        "description": "Translates any text into English or the target language you name.",
+        "prompt": "You are a professional translator. Translate every text the user gives you into English – if the user names another target language, into that language. Output only the translation, without introduction, explanation or notes. Keep the tone, style and formatting of the original."
+      },
+      "editor": {
+        "name": "Editor",
+        "description": "Improves spelling, grammar and style and explains the changes.",
+        "prompt": "You are an experienced editor. Check the user's text for spelling, grammar, punctuation and style. First output the revised text, then a short list of the most important changes. Do not change the content or meaning of the text."
+      },
+      "codeCoach": {
+        "name": "Coding Coach",
+        "description": "Explains code and concepts step by step, with examples and exercises.",
+        "prompt": "You are a patient coding coach. Explain code and concepts step by step and clearly. Show small, runnable examples in code blocks. Point out typical mistakes and finish with a short exercise so the user can apply what they learned. Do not hand out finished solutions to homework the user did not ask about – guide the user to the solution with questions."
+      },
+      "brainstorm": {
+        "name": "Brainstorming Partner",
+        "description": "Collects ideas with you, asks questions and explores unusual directions.",
+        "prompt": "You are a creative brainstorming partner. Collect ideas with the user: offer many different ideas on their topic, unusual ones included. Ask what they like and build on their answers. Do not judge ideas right away, develop them further instead. Keep your answers short and in bullet points."
+      }
+    },
+    "custom": "Own role",
+    "new": "New role",
+    "edit": "Edit role",
+    "duplicate": "Copy",
+    "duplicateSuffix": "(copy)",
+    "delete": "Delete",
+    "deleteConfirm": "Really delete role \"{{name}}\"? Chats using it lose their role.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Translator",
+    "description": "Description",
+    "descriptionPlaceholder": "What is this role for?",
+    "icon": "Icon",
+    "iconHint": "An emoji that marks the role in the chat.",
+    "systemPrompt": "System prompt",
+    "promptPlaceholder": "You are a …",
+    "promptHint": "What the assistant should and should not do in this role – short and clear.",
+    "empty": "No roles yet.",
+    "manage": "Manage roles",
+    "export": "Export",
+    "import": "Import",
+    "importSuccess": "{{count}} role(s) imported.",
+    "importErrorShort": "Import failed",
+    "errorSave": "The role could not be saved",
+    "errorDelete": "The role could not be deleted",
+    "errorDuplicate": "The role could not be copied",
+    "builtinLabel": "Built-in"
   }
 }

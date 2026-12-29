@@ -31,6 +31,11 @@ export interface Chat {
   updatedAt: number;
   /** Optional folder the chat is sorted into (see ChatFolder) */
   folderId?: string | null;
+  /** Optional assistant role of this chat (v4.3.55, see AssistantRole):
+   *  its system prompt is prepended to every request. Absent/null = no
+   *  role. Plain extra field: survives the storage round-trip like
+   *  `folderId`/`stats`, no schema bump needed. */
+  roleId?: string | null;
 }
 
 /**
@@ -74,6 +79,24 @@ export interface Profile {
   temperature: number;
   topP: number;
   maxTokens: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// Assistant roles (v4.3.55)
+export interface AssistantRole {
+  id: string;
+  name: string;
+  description: string;
+  /** Prepended to the system prompt of every request in a chat using the role */
+  systemPrompt: string;
+  /** Emoji shown as the role's icon (plain text, never an URL) */
+  icon: string;
+  /** Predefined roles are defined in code (not stored) and cannot be
+   *  deleted or edited - only copied. */
+  isBuiltin: boolean;
+  /** Stable key of a predefined role (name/description/prompt come from i18n) */
+  builtinKey?: string;
   createdAt: number;
   updatedAt: number;
 }

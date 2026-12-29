@@ -1,6 +1,7 @@
 import { Chat, ChatMetadata, Message } from '../../types';
 import { error as logError, warn } from '../logging';
 import { sanitizeInputLight } from '../security';
+import { isValidRoleId } from './AssistantRoleStorage';
 
 const DB_NAME = 'LocalLLMDB';
 const STORE_NAME = 'chats';
@@ -260,6 +261,52 @@ export const getChatMetadatas = async (): Promise<ChatMetadata[]> => {
   });
 };
 
+/**
+ * Drop a role reference from every chat that uses it (v4.3.55, called
+ * when an own role is deleted). One read-write cursor pass over the
+ * store; chats without the reference are not rewritten.
+ */
+export const removeRoleFromAllChats = async (roleId: string): Promise<number> => {
+  await initChatDB();
+  if (!db) {throw new Error('Database not initialized');}
+  const database = db;
+
+  if (typeof roleId !== 'string' || !isValidRoleId(roleId)) {
+    throw new Error('Invalid role ID');
+  }
+
+  return new Promise((resolve, reject) => {
+    try {
+      const transaction = database.transaction([STORE_NAME], 'readwrite');
+      const request = transaction.objectStore(STORE_NAME).openCursor();
+      let changed = 0;
+
+      request.onerror = (): void => {
+        logError('Failed to remove role from chats:', request.error);
+        reject(request.error ?? new Error('Failed to remove role from chats'));
+      };
+
+      request.onsuccess = (): void => {
+        const cursor = request.result;
+        if (cursor) {
+          const chat = cursor.value;
+          if (validateChat(chat) && chat.roleId === roleId) {
+            chat.roleId = null;
+            changed += 1;
+            cursor.update(chat);
+          }
+          cursor.continue();
+        } else {
+          resolve(changed);
+        }
+      };
+    } catch (error) {
+      logError('Error removing role from chats:', error);
+      reject(error);
+    }
+  });
+};
+
 export const deleteChat = async (id: string): Promise<void> => {
   await initChatDB();
   if (!db) {throw new Error('Database not initialized');}
@@ -506,13 +553,13 @@ export const setMessagePinned = async (
 export const DEFAULT_CHAT_TITLE = 'New Chat';
 
 /**
- * Update mutable metadata (title, folderId) in ONE transaction. Like
- * updateChatMessages, the read-modify-write must not span two transactions:
- * a second writer between get and put would lose messages.
+ * Update mutable metadata (title, folderId, roleId) in ONE transaction.
+ * Like updateChatMessages, the read-modify-write must not span two
+ * transactions: a second writer between get and put would lose messages.
  */
 export const updateChatMetadata = async (
   chatId: string,
-  patch: { title?: string; folderId?: string | null }
+  patch: { title?: string; folderId?: string | null; roleId?: string | null }
 ): Promise<void> => {
   await initChatDB();
   if (!db) {throw new Error('Database not initialized');}
@@ -523,6 +570,9 @@ export const updateChatMetadata = async (
   }
   if (patch.title?.trim().length === 0) {
     throw new Error('Title must be a non-empty string');
+  }
+  if (patch.roleId !== undefined && patch.roleId !== null && !isValidRoleId(patch.roleId)) {
+    throw new Error('Invalid role ID');
   }
 
 
@@ -548,6 +598,10 @@ export const updateChatMetadata = async (
         }
         if (patch.folderId !== undefined) {
           chat.folderId = patch.folderId;
+        }
+        // null removes the role from the chat (v4.3.55)
+        if (patch.roleId !== undefined) {
+          chat.roleId = patch.roleId;
         }
         chat.updatedAt = Date.now();
 

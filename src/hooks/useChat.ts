@@ -225,6 +225,28 @@ export const useChat = (): UseChatReturn => {
     }
   }, [chat, loadChats]);
 
+  // Pick (null = remove) the assistant role of a chat (v4.3.55). Like
+  // moveChatToFolder: single-transaction metadata update, then refresh.
+  const setChatRole = useCallback(async (id: string, roleId: string | null) => {
+    try {
+      if (typeof id !== 'string' || id.trim().length === 0) {
+        throw new Error('Invalid chat ID');
+      }
+
+      await ChatStorage.updateChatMetadata(id, { roleId });
+      if (chat?.id === id) {
+        const refreshed = await ChatStorage.getChat(id);
+        if (refreshed) {
+          setChat(refreshed);
+        }
+      }
+      await loadChats();
+    } catch (error) {
+      logError('Failed to set chat role:', error instanceof Error ? error : new Error(String(error)));
+      throw error;
+    }
+  }, [chat, loadChats]);
+
   return {
     chat,
     chats,
@@ -237,5 +259,6 @@ export const useChat = (): UseChatReturn => {
     createNewChat,
     moveChatToFolder,
     toggleMessagePin,
+    setChatRole,
   };
 };

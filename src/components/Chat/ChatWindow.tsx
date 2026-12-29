@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Chat, LocalModel, MemoryEntry, Profile } from '../../types';
+import { AssistantRole, Chat, LocalModel, MemoryEntry, Profile } from '../../types';
 import { MessageList } from './MessageList';
 import { InputBox } from './InputBox';
 import { ChatExportImport } from './chat-export-import';
 import { ShortcutsDialog } from './ShortcutsDialog';
+import { RolePicker } from './RolePicker';
 import type { LibraryFile } from '../../services/storage/LibraryStorage';
 import { getModelConfig, getRecommendedModelId, MODELS } from '../../services/models/model-registry';
 import { supportsWllamaJspi } from '../../services/inference/wllama-engine';
@@ -47,6 +48,12 @@ interface ChatWindowProps {
   onSendMessageWithImages?: (message: string, images: import('../../services/attachments').ImageAttachment[]) => void;
   onSelectModel: (modelId: string) => void;
   onSelectProfile?: (profileId: string) => void;
+  /** Assistant roles (predefined + own) for the role picker (v4.3.55) */
+  roles?: AssistantRole[];
+  /** Picks the role of the current chat, null removes it (v4.3.55) */
+  onSelectRole?: (chatId: string, roleId: string | null) => void;
+  /** Opens the roles page from the picker (v4.3.55) */
+  onManageRoles?: () => void;
   onRenameChat?: (chatId: string, newTitle: string) => void;
   /** Re-run the generation for the last unanswered user message (crash
    *  recovery banner, v4.3.49) */
@@ -130,6 +137,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   onSendMessageWithImages,
   onSelectModel,
   onSelectProfile,
+  roles,
+  onSelectRole,
+  onManageRoles,
   onRenameChat,
   onRegenerate,
   onTogglePin,
@@ -565,26 +575,39 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 </button>
               </div>
             )}
-            {activeProfile && (
-              <div className="flex items-center gap-2 mt-2">
-                <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{t('profiles.activeProfile')}:</label>
-                <select
-                  value={activeProfile.id}
-                  onChange={(e) => onSelectProfile?.(e.target.value)}
-                  disabled={!isModelLoaded || isLoading}
-                  title={!isModelLoaded && !isLoading ? t('chat.selectModelFirst') : undefined}
-                  data-tour="profile-select"
-                  aria-label={t('profiles.activeProfile')}
-                  className="max-w-full px-3 py-1.5 border border-zinc-500 rounded-lg text-sm text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  {profiles.map((profile) => (
-                    <option key={profile.id} value={profile.id}>
-                      {profile.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2">
+              {activeProfile && (
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{t('profiles.activeProfile')}:</label>
+                  <select
+                    value={activeProfile.id}
+                    onChange={(e) => onSelectProfile?.(e.target.value)}
+                    disabled={!isModelLoaded || isLoading}
+                    title={!isModelLoaded && !isLoading ? t('chat.selectModelFirst') : undefined}
+                    data-tour="profile-select"
+                    aria-label={t('profiles.activeProfile')}
+                    className="max-w-full px-3 py-1.5 border border-zinc-500 rounded-lg text-sm text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    {profiles.map((profile) => (
+                      <option key={profile.id} value={profile.id}>
+                        {profile.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {/* Assistant role of this chat (v4.3.55): chip + picker dialog */}
+              <RolePicker
+                roles={roles ?? []}
+                selectedRoleId={chat?.roleId}
+                onSelect={(roleId) => {
+                  if (chat) {
+                    onSelectRole?.(chat.id, roleId);
+                  }
+                }}
+                onManageRoles={onManageRoles}
+              />
+            </div>
           </div>
           {error && (
             <div role="alert" className="text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-950/40 px-4 py-2 rounded-xl border border-red-100 dark:border-red-900 max-w-sm">

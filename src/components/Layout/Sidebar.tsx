@@ -6,7 +6,7 @@ import { useDarkMode } from '../../hooks/useDarkMode';
 import { version as appVersion } from '../../../package.json';
 import { getUnseenWhatsNewCount } from '../../services/whats-new';
 
-type TabId = 'chat' | 'profiles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
+type TabId = 'chat' | 'profiles' | 'roles' | 'memory' | 'library' | 'models' | 'images' | 'data' | 'settings' | 'help' | 'changelog' | 'roadmap' | 'wiki' | 'faq' | 'contact' | 'privacy' | 'imprint';
 
 interface SidebarProps {
   chats: ChatMetadata[];
@@ -178,6 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Management pages are grouped (and collapsed by default)
   const manageTabs: Array<{ id: TabId; icon: string; label: string }> = [
     { id: 'profiles', icon: '👤', label: t('sidebar.profiles') },
+    { id: 'roles', icon: '🎭', label: t('sidebar.roles') },
     { id: 'memory', icon: '🧠', label: t('sidebar.memory') },
     { id: 'library', icon: '📚', label: t('sidebar.library') },
     { id: 'models', icon: '🤖', label: t('sidebar.models') },
